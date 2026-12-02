@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>CLACTER</title>
     <meta name="theme-color" content="#000000">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -42,6 +42,8 @@
             font-family: 'VT323', monospace;
             overflow-x: hidden;
             user-select: none;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
         }
 
         input, textarea, select { user-select: text; }
@@ -110,13 +112,69 @@
         .article-content h1 { font-size: 2rem; }
         .article-content h2 { font-size: 1.5rem; }
         .article-content h3 { font-size: 1.25rem; }
+        .article-content h1[id], .article-content h2[id], .article-content h3[id] { scroll-margin-top: 5.5rem; }
         .article-content p { margin: .75rem 0; }
         .article-content img { max-width: 100%; }
+        .article-content table { width: 100%; border-collapse: collapse; }
+        .article-content th, .article-content td { border: 1px solid #45455b; padding: .55rem .7rem; vertical-align: top; }
+        .article-content th { background: #232332; color: #fcd34d; font-family: 'Cinzel', serif; }
+        .article-content tbody tr:nth-child(even) { background: #191923; }
+        .article-toc a { color: #fcd34d; text-decoration: underline; text-underline-offset: .15em; }
+        .article-toc a:hover { color: #fff; }
+        .article-references { clear: both; }
+        .article-paragraph-row { position: relative; }
+        .article-paragraph-edit {
+            display: inline-flex;
+            min-width: 2.75rem;
+            min-height: 2.75rem;
+            align-items: center;
+            justify-content: center;
+            margin-left: .35rem;
+            border: 1px solid transparent;
+            border-radius: .5rem;
+            color: #fbbf24;
+            vertical-align: middle;
+            opacity: .7;
+        }
+        .article-paragraph-edit:hover, .article-paragraph-edit:focus-visible {
+            border-color: #f59e0b;
+            background: #232332;
+            opacity: 1;
+            outline: 2px solid #f59e0b;
+            outline-offset: 2px;
+        }
+        .relation-entry { padding: 1rem; }
+        .relation-entry textarea { min-height: 5rem; resize: vertical; }
+        .relation-card { padding: 1rem; }
+        @media (min-width: 640px) {
+            .relation-card { padding: 1.25rem; }
+            .article-paragraph-edit { opacity: 0; }
+            .article-paragraph-row:hover .article-paragraph-edit,
+            .article-paragraph-edit:focus-visible { opacity: 1; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+        }
         .image-insert-dialog::backdrop { background: rgba(0, 0, 0, .8); }
         .wiki-nav-btn.active {
             background: #282832;
             color: #fde68a;
             border-left-color: #f59e0b;
+        }
+        button, summary, a, select { touch-action: manipulation; }
+        button:focus-visible, summary:focus-visible, a:focus-visible, input:focus-visible,
+        textarea:focus-visible, select:focus-visible {
+            outline: 2px solid #fbbf24;
+            outline-offset: 2px;
+        }
+        .wiki-nav-btn, .wiki-header-action { min-height: 44px; }
+        .wiki-header-tools { max-height: min(80vh, 36rem); }
+        .wiki-layout-content { min-width: 0; }
+        @media (max-width: 639px) {
+            input:not([type="checkbox"]):not([type="radio"]), textarea, select { min-height: 44px; font-size: 16px; }
+            .wiki-layout-content { padding: 1rem; }
+            .image-insert-dialog, #article-link-dialog { max-height: calc(100dvh - 2rem); }
+            #toast-box { right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); }
         }
 
         /* Floating & Glowing Animations for Lanterns and Pumpkins */
@@ -359,24 +417,26 @@
     <section id="wiki-view" class="hidden min-h-screen w-full bg-[#111116] text-gray-100 relative z-20 flex flex-col">
 
         <!-- Top Community Header Banner -->
-        <header class="bg-[#181822] border-b border-[#323244] px-3 sm:px-5 py-2 flex items-center gap-3 sticky top-0 z-30">
+        <header class="bg-[#181822] border-b border-[#323244] px-3 sm:px-5 py-2 flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-3 sticky top-0 z-30">
             <button onclick="returnToLanding()" class="text-amber-300 hover:text-white font-pixel text-[10px] px-2 py-2 shrink-0">CLACTER</button>
             <div class="min-w-0 flex-1">
                 <h2 id="wiki-world-title" class="font-wiki-title text-base sm:text-lg font-bold text-amber-300 truncate">FRANCE IN REVOLUTION</h2>
                 <p id="wiki-world-subtitle" class="hidden"></p>
             </div>
-            <select id="wiki-world-switcher" aria-label="Choose a world" onchange="switchWikiWorld(this.value)" class="max-w-[28vw] sm:max-w-52 bg-[#0e0e14] border border-[#3a3a4d] text-gray-200 font-wiki-body text-sm px-2 py-1.5 rounded focus:outline-none focus:border-amber-400"></select>
+            <select id="wiki-world-switcher" aria-label="Choose a world" onchange="switchWikiWorld(this.value)" class="min-h-11 max-w-[42vw] sm:max-w-52 bg-[#0e0e14] border border-[#3a3a4d] text-gray-200 font-wiki-body text-sm px-2 py-1.5 rounded focus:outline-none focus:border-amber-400"></select>
             <details class="relative shrink-0">
-                <summary aria-label="Import, export, and app options" class="list-none cursor-pointer border border-[#3a3a4d] hover:border-amber-400 text-gray-200 px-2 sm:px-3 py-1.5 rounded font-wiki-body text-sm"><span class="hidden sm:inline">More</span><span class="sm:hidden" aria-hidden="true">•••</span><span aria-hidden="true">⌄</span></summary>
-                <div class="absolute right-0 top-full mt-1 min-w-60 max-h-[80vh] overflow-y-auto bg-[#181822] border border-[#3a3a4d] rounded shadow-lg p-2 flex flex-col z-50">
+                <summary aria-label="Import, export, and app options" class="wiki-header-action list-none cursor-pointer border border-[#3a3a4d] hover:border-amber-400 text-gray-200 px-2 sm:px-3 py-1.5 rounded font-wiki-body text-sm"><span class="hidden sm:inline">More</span><span class="sm:hidden" aria-hidden="true">•••</span><span aria-hidden="true">⌄</span></summary>
+                <div class="wiki-header-tools absolute right-0 top-full mt-1 min-w-60 max-w-[calc(100vw-1rem)] overflow-y-auto bg-[#181822] border border-[#3a3a4d] rounded shadow-lg p-2 flex flex-col z-50">
                     <p class="px-3 pt-2 pb-1 text-[11px] uppercase tracking-wide text-gray-500">Save or share</p>
                     <button onclick="exportWorld(); this.closest('details').open=false" class="text-left px-3 py-2 text-sm text-gray-200 hover:bg-[#282832]">Download whole world (ZIP)</button>
+                    <button onclick="exportWorldHtmlZip(); this.closest('details').open=false" class="text-left px-3 py-2 text-sm text-gray-200 hover:bg-[#282832]">Download offline wiki (HTML + files ZIP)</button>
                     <button onclick="exportOverviewPage(); this.closest('details').open=false" class="text-left px-3 py-2 text-sm text-gray-200 hover:bg-[#282832]">Download overview page (ZIP)</button>
                     <p class="px-3 pt-3 pb-1 text-[11px] uppercase tracking-wide text-gray-500">Bring in a file</p>
-                    <label class="cursor-pointer px-3 py-2 text-sm text-gray-200 hover:bg-[#282832]">Import whole world (ZIP)<input id="world-zip-input" type="file" accept=".zip,application/zip" class="hidden" onchange="importWorldZip(this.files[0]); this.closest('details').open=false"></label>
+                    <label class="cursor-pointer px-3 py-2 text-sm text-gray-200 hover:bg-[#282832]">Import world or offline wiki (.zip / .html)<input id="world-zip-input" type="file" accept=".zip,.html,.htm,application/zip,text/html" class="hidden" onchange="importWorldZip(this.files[0]); this.closest('details').open=false"></label>
+                    <button onclick="deleteCurrentWorld(); this.closest('details').open=false" class="text-left px-3 py-2 text-sm text-red-300 hover:bg-red-950/40">Delete this world</button>
                     <label class="cursor-pointer px-3 py-2 text-sm text-gray-200 hover:bg-[#282832]">Import overview page (ZIP)<input id="overview-zip-input" type="file" accept=".zip,application/zip" class="hidden" onchange="importOverviewPageZip(this.files[0]); this.closest('details').open=false"></label>
                     <label class="cursor-pointer px-3 py-2 text-sm text-gray-200 hover:bg-[#282832]">Import character page (ZIP)<input id="character-zip-input" type="file" accept=".zip,application/zip" class="hidden" onchange="importCharacterZip(this.files[0]); this.closest('details').open=false"></label>
-                    <label class="cursor-pointer px-3 py-2 text-sm text-gray-200 hover:bg-[#282832]">Import a Google Doc or PDF<input id="docs-input" type="file" accept=".docx,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf" class="hidden" onchange="convertGoogleDoc(this.files[0]); this.closest('details').open=false"></label>
+                    <label class="cursor-pointer px-3 py-2 text-sm text-gray-200 hover:bg-[#282832]">Import DOCX, PDF, or ZIP of DOCX files<input id="docs-input" type="file" accept=".docx,.pdf,.zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,application/zip" class="hidden" onchange="convertGoogleDoc(this.files[0]); this.closest('details').open=false"></label>
                     <button id="install-app" onclick="installApp(); this.closest('details').open=false" class="hidden text-left px-3 py-2 text-sm text-gray-200 hover:bg-[#282832]">Add to this device</button>
                 </div>
             </details>
@@ -413,7 +473,7 @@
             </aside>
 
             <!-- MAIN WIKI ARTICLE STAGE -->
-            <div class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 bg-[#13131a]">
+            <div class="wiki-layout-content flex-1 min-w-0 p-4 sm:p-6 lg:p-8 bg-[#13131a]">
                 <!-- Dynamic Content Injected Here -->
                 <div id="wiki-content-area" class="max-w-5xl mx-auto"></div>
             </div>
@@ -507,6 +567,32 @@
             </div>
         </div>
     </div>
+
+    <dialog id="article-link-dialog" class="image-insert-dialog m-auto w-[min(94vw,38rem)] max-h-[90vh] overflow-y-auto rounded-lg border border-[#45455b] bg-[#181822] p-0 text-gray-100 shadow-2xl" aria-labelledby="article-link-title" onclose="discardPendingArticleLink()">
+        <form id="article-link-form" class="p-5 sm:p-6" onsubmit="confirmArticleLink(event)">
+            <h2 id="article-link-title" class="font-wiki-title text-2xl text-amber-300">Insert a link</h2>
+            <p class="mt-2 text-gray-300">Link selected text to another page in this wiki or to a website.</p>
+            <label class="mt-4 block text-sm text-amber-200">Link type
+                <select id="article-link-kind" onchange="updateArticleLinkFields()" class="mt-1 min-h-11 w-full rounded border border-[#3a3a4d] bg-[#0e0e14] px-3 py-2 text-base text-white focus:border-amber-400 focus:outline-none">
+                    <option value="wiki">Page in this wiki</option><option value="external">External website</option>
+                </select>
+            </label>
+            <label id="article-link-target-field" class="mt-4 block text-sm text-amber-200">Page
+                <select id="article-link-target" class="mt-1 min-h-11 w-full rounded border border-[#3a3a4d] bg-[#0e0e14] px-3 py-2 text-base text-white focus:border-amber-400 focus:outline-none"></select>
+            </label>
+            <label id="article-link-url-field" class="mt-4 hidden text-sm text-amber-200">Website address
+                <input id="article-link-url" type="url" inputmode="url" placeholder="https://example.com" class="mt-1 min-h-11 w-full rounded border border-[#3a3a4d] bg-[#0e0e14] px-3 py-2 text-base text-white focus:border-amber-400 focus:outline-none">
+            </label>
+            <label class="mt-4 block text-sm text-amber-200">Link text
+                <input id="article-link-label" type="text" maxlength="160" class="mt-1 min-h-11 w-full rounded border border-[#3a3a4d] bg-[#0e0e14] px-3 py-2 text-base text-white focus:border-amber-400 focus:outline-none">
+            </label>
+            <p id="article-link-error" role="alert" class="mt-3 hidden text-sm text-red-300"></p>
+            <div class="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <button type="button" onclick="document.getElementById('article-link-dialog').close()" class="min-h-11 rounded border border-gray-600 px-4 py-2 text-gray-200 hover:bg-[#282832]">Cancel</button>
+                <button type="submit" class="min-h-11 rounded bg-amber-500 px-4 py-2 font-semibold text-black hover:bg-amber-400">Insert link</button>
+            </div>
+        </form>
+    </dialog>
 
     <dialog id="image-insert-dialog" class="image-insert-dialog m-auto w-[min(94vw,38rem)] max-h-[90vh] overflow-y-auto rounded-lg border border-[#45455b] bg-[#181822] p-0 text-gray-100 shadow-2xl" aria-labelledby="image-insert-title" onclose="discardPendingArticleImage()">
         <div class="p-5 sm:p-6">
@@ -970,6 +1056,9 @@
         let overviewEditing = false;
         let pageEditingKey = null;
         let relationsEditing = false;
+        let pendingArticleLink = null;
+        let inlineParagraphEdit = null;
+        let inlineRelationEditIndex = null;
         let installPrompt = null;
         let pendingArticleImage = null;
         let pendingArticleImageRange = null;
@@ -1025,7 +1114,8 @@
                 world.id !== 'ashen-crown' &&
                 world.id !== seedWorld.id
             );
-            worldsData = [savedSeedWorld || seedWorld, ...retainedWorlds];
+            const availableWorlds = [savedSeedWorld, ...retainedWorlds].filter(Boolean);
+            worldsData = availableWorlds.length ? availableWorlds : [seedWorld];
             worldsData.forEach(world => {
                 world.characters ||= [];
                 world.geography ||= [];
@@ -1150,37 +1240,348 @@
                 ${legacyMarkup}`;
         }
 
-        function renderArticleMarkdown(markdown, world, interactive = true) {
+        function articleHeadingSlug(title) {
+            return String(title || '')
+                .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+                .replace(/[*`]/g, '')
+                .trim()
+                .normalize('NFKD')
+                .replace(/\p{M}/gu, '')
+                .toLowerCase()
+                .replace(/[^\p{L}\d _-]/gu, '')
+                .replace(/\s+/g, '_')
+                .replace(/_+/g, '_') || 'section';
+        }
+
+        function getArticleHeadings(markdown) {
+            const headings = [];
+            const counts = new Map();
+            const addHeading = (depth, title, generated = false) => {
+                const slug = articleHeadingSlug(title);
+                const count = counts.get(slug) || 0;
+                counts.set(slug, count + 1);
+                headings.push({ depth, title, id: count ? `${slug}_${count + 1}` : slug, generated });
+            };
+            const lines = String(markdown || '').split(/\r?\n/);
+            for (const line of lines) {
+                const heading = line.match(/^\s*(#{1,3})\s*(.+?)\s*$/);
+                if (heading) addHeading(heading[1].length, heading[2]);
+            }
+            const hasFootnotes = lines.some(line => /^\[\^[^\]]+\]:\s*/.test(line));
+            if (hasFootnotes && !headings.some(heading => articleHeadingSlug(heading.title) === 'references')) {
+                addHeading(2, 'References', true);
+            }
+            return headings;
+        }
+
+        function renderArticleContents(markdown) {
+            const headings = getArticleHeadings(markdown);
+            if (!headings.length) return '';
+            return `<nav class="article-toc mb-6 rounded border border-[#3a3a4d] bg-[#191923] p-4" aria-label="Article contents">
+                <h2 class="font-wiki-title text-lg text-amber-300 mb-2">Contents</h2>
+                <ol class="list-decimal space-y-1 pl-5 text-sm">${headings.map(heading =>
+                    `<li class="${heading.depth === 3 ? 'ml-5' : ''}"><a href="#${escapeHtml(heading.id)}">${escapeHtml(heading.title.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*`]/g, ''))}</a></li>`
+                ).join('')}</ol>
+            </nav>`;
+        }
+
+        function splitMarkdownTableRow(line) {
+            if (!line.includes('|')) return null;
+            const cells = [];
+            let cell = '';
+            for (let index = 0; index < line.length; index++) {
+                const character = line[index];
+                if (character === '\\' && line[index + 1] === '|') {
+                    cell += '|';
+                    index++;
+                } else if (character === '|') {
+                    cells.push(cell.trim());
+                    cell = '';
+                } else {
+                    cell += character;
+                }
+            }
+            cells.push(cell.trim());
+            if (line.trim().startsWith('|')) cells.shift();
+            if (line.trim().endsWith('|')) cells.pop();
+            return cells;
+        }
+
+        function parseMarkdownTableSeparator(line) {
+            const cells = splitMarkdownTableRow(line);
+            if (!cells?.length || !cells.every(cell => /^:?-{3,}:?$/.test(cell))) return null;
+            return cells.map(cell => cell.startsWith(':')
+                ? (cell.endsWith(':') ? 'center' : 'left')
+                : (cell.endsWith(':') ? 'right' : 'left')
+            );
+        }
+
+        function getWikiLinkTargets(world) {
+            return [
+                { target: 'world', label: world.name },
+                { target: 'tab:characters', label: 'People' },
+                { target: 'tab:genealogy', label: 'Family tree' },
+                { target: 'tab:relations', label: 'Relations' },
+                { target: 'tab:graph', label: 'Character links' },
+                ...world.characters.map(character => ({
+                    target: `character:${character.id}`,
+                    label: character.name
+                }))
+            ];
+        }
+
+        function isValidWikiTarget(world, target) {
+            return getWikiLinkTargets(world).some(item => item.target === target);
+        }
+
+        function navigateWikiTarget(target) {
+            const world = worldsData.find(item => item.id === currentWorldId);
+            if (!world || !isValidWikiTarget(world, target)) return;
+            articleEditing = false;
+            overviewEditing = false;
+            pageEditingKey = null;
+            relationsEditing = false;
+            inlineParagraphEdit = null;
+            inlineRelationEditIndex = null;
+            if (target === 'world') {
+                currentArticleKey = 'world';
+                currentWikiTab = 'world';
+            } else if (target.startsWith('character:')) {
+                currentArticleKey = target.slice('character:'.length);
+                currentWikiTab = 'articles';
+            } else {
+                currentWikiTab = target.slice('tab:'.length);
+            }
+            renderWiki();
+            document.getElementById('wiki-view').scrollIntoView({ block: 'start' });
+        }
+
+        function renderWikiTargetLink(target, label, interactive) {
+            const safeLabel = escapeHtml(label);
+            if (!interactive) {
+                return `<span data-wiki-target="${escapeHtml(target)}" class="text-amber-300 underline">${safeLabel}</span>`;
+            }
+            return `<a href="#wiki=${encodeURIComponent(target)}" data-wiki-target="${escapeHtml(target)}" class="text-amber-300 underline">${safeLabel}</a>`;
+        }
+
+        function renderCharacterNameLink(world, name) {
+            const character = world.characters.find(item => item.name.toLocaleLowerCase() === String(name || '').toLocaleLowerCase());
+            return character
+                ? renderWikiTargetLink(`character:${character.id}`, character.name, true)
+                : `<span class="text-amber-300">${escapeHtml(name)}</span>`;
+        }
+
+        function openArticleLinkDialog(editorId) {
+            const editor = document.getElementById(editorId);
+            const dialog = document.getElementById('article-link-dialog');
+            if (!editor || typeof dialog.showModal !== 'function') {
+                showToast('Link options are not available in this browser.');
+                return;
+            }
+            const selection = window.getSelection();
+            const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+            pendingArticleLink = {
+                editorId,
+                range: range && editor.contains(range.startContainer) ? range.cloneRange() : null,
+                selectedText: selection?.toString().trim() || ''
+            };
+            const world = worldsData.find(item => item.id === currentWorldId);
+            document.getElementById('article-link-target').innerHTML = getWikiLinkTargets(world)
+                .map(item => `<option value="${escapeHtml(item.target)}">${escapeHtml(item.label)}</option>`).join('');
+            document.getElementById('article-link-label').value = pendingArticleLink.selectedText;
+            document.getElementById('article-link-kind').value = 'wiki';
+            document.getElementById('article-link-error').classList.add('hidden');
+            updateArticleLinkFields();
+            dialog.showModal();
+            document.getElementById('article-link-label').focus();
+        }
+
+        function updateArticleLinkFields() {
+            const isExternal = document.getElementById('article-link-kind').value === 'external';
+            document.getElementById('article-link-target-field').classList.toggle('hidden', isExternal);
+            document.getElementById('article-link-url-field').classList.toggle('hidden', !isExternal);
+            document.getElementById('article-link-url').required = isExternal;
+            if (!isExternal) {
+                const target = document.getElementById('article-link-target');
+                const selected = target.selectedOptions[0]?.textContent || '';
+                const label = document.getElementById('article-link-label');
+                if (!label.value || getWikiLinkTargets(worldsData.find(item => item.id === currentWorldId))
+                    .some(item => item.label === label.value)) label.value = selected;
+            }
+        }
+
+        function discardPendingArticleLink() {
+            pendingArticleLink = null;
+        }
+
+        function confirmArticleLink(event) {
+            event.preventDefault();
+            if (!pendingArticleLink) return;
+            const editor = document.getElementById(pendingArticleLink.editorId);
+            const label = document.getElementById('article-link-label').value
+                .replace(/[|\[\]\r\n]+/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+            const isExternal = document.getElementById('article-link-kind').value === 'external';
+            const target = document.getElementById('article-link-target').value;
+            const url = document.getElementById('article-link-url').value.trim();
+            const error = document.getElementById('article-link-error');
+            const world = worldsData.find(item => item.id === currentWorldId);
+            if (!label) {
+                error.textContent = 'Enter text for the link.';
+                error.classList.remove('hidden');
+                return;
+            }
+            if (isExternal ? !isSafeArticleLink(url) || !/^https?:\/\//i.test(url) : !isValidWikiTarget(world, target)) {
+                error.textContent = isExternal ? 'Enter a complete website address beginning with https:// or http://.' : 'Choose a page in this wiki.';
+                error.classList.remove('hidden');
+                return;
+            }
+            if (!editor) {
+                document.getElementById('article-link-dialog').close();
+                showToast('The article editor is no longer available.');
+                return;
+            }
+            const anchor = document.createElement('a');
+            anchor.textContent = label;
+            anchor.className = 'text-amber-300 underline';
+            if (isExternal) {
+                anchor.href = url;
+                anchor.target = '_blank';
+                anchor.rel = 'noopener noreferrer';
+            } else {
+                anchor.href = `#wiki=${encodeURIComponent(target)}`;
+                anchor.dataset.wikiTarget = target;
+            }
+            const selection = window.getSelection();
+            const range = pendingArticleLink.range;
+            if (range && editor.contains(range.startContainer)) {
+                range.deleteContents();
+                range.insertNode(anchor);
+                range.setStartAfter(anchor);
+                range.collapse(true);
+                selection?.removeAllRanges();
+                selection?.addRange(range);
+            } else {
+                editor.appendChild(anchor);
+            }
+            editor.focus();
+            document.getElementById('article-link-dialog').close();
+        }
+
+        document.addEventListener('click', event => {
+            const link = event.target instanceof Element ? event.target.closest('a[data-wiki-target]') : null;
+            if (!link) return;
+            event.preventDefault();
+            navigateWikiTarget(link.dataset.wikiTarget);
+        });
+
+        function renderArticleMarkdown(markdown, world, interactive = true, editTarget = null) {
             const characterBySlug = new Map();
             world.characters.forEach(character => {
                 characterBySlug.set(characterSlug(character.name), character);
                 character.name.split(/\s+/).forEach(part => characterBySlug.set(characterSlug(part), character));
             });
+            const lines = String(markdown || '').split(/\r?\n/);
+            const footnotes = new Map();
+            for (const line of lines) {
+                const definition = line.match(/^\[\^([^\]]+)\]:\s*(.*)$/);
+                if (definition && !footnotes.has(definition[1])) footnotes.set(definition[1], definition[2]);
+            }
+            const footnoteState = { definitions: footnotes, citations: new Map() };
+            const headings = getArticleHeadings(markdown);
+            let headingIndex = 0;
             let inList = false;
             const output = [];
-            for (const line of String(markdown || '').split(/\r?\n/)) {
+            const closeList = () => {
+                if (inList) { output.push('</ul>'); inList = false; }
+            };
+            for (let index = 0; index < lines.length; index++) {
+                const line = lines[index];
+                if (/^\[\^[^\]]+\]:\s*/.test(line)) continue;
+                const tableAlignments = index + 1 < lines.length ? parseMarkdownTableSeparator(lines[index + 1]) : null;
+                const tableHeaders = tableAlignments ? splitMarkdownTableRow(line) : null;
+                if (tableHeaders?.length && tableHeaders.length === tableAlignments.length) {
+                    closeList();
+                    const rows = [];
+                    index += 2;
+                    while (index < lines.length && lines[index].includes('|') && lines[index].trim()) {
+                        const row = splitMarkdownTableRow(lines[index]);
+                        if (!row) break;
+                        rows.push(row);
+                        index++;
+                    }
+                    index--;
+                    const renderCells = (cells, tag) => tableHeaders.map((_, column) => {
+                        const text = cells[column] || '';
+                        return `<${tag}${tag === 'th' ? ' scope="col"' : ''} style="text-align:${tableAlignments[column]}">${formatArticleLine(text, characterBySlug, interactive, null, footnoteState, true, null, world)}</${tag}>`;
+                    }).join('');
+                    output.push(`<div class="my-4 overflow-x-auto"><table data-column-alignments="${tableAlignments.join(',')}" class="article-table min-w-full text-left text-sm"><thead><tr>${renderCells(tableHeaders, 'th')}</tr></thead><tbody>${rows.map(row => `<tr>${renderCells(row, 'td')}</tr>`).join('')}</tbody></table></div>`);
+                    continue;
+                }
                 const image = line.match(/^\[\[image:([^|\]]+)(?:\|([^|\]]*))?(?:\|(left|right))?\]\]$/i);
                 if (image) {
-                    if (inList) { output.push('</ul>'); inList = false; }
+                    closeList();
                     output.push(`<figure data-image-file="${escapeHtml(image[1])}" data-image-side="${image[3] || 'right'}" class="article-image ${image[3] === 'left' ? 'float-left mr-5' : 'float-right ml-5'} mb-4 max-w-[16rem] border border-[#3a3a4d] bg-[#1a1a24] p-2"><img alt="${escapeHtml(image[2] || image[1])}" data-world-image="${escapeHtml(image[1])}" class="w-full max-h-64 object-contain"><figcaption class="text-center text-gray-300 text-sm mt-2">${escapeHtml(image[2] || image[1])}</figcaption></figure>`);
+                    continue;
+                }
+                const heading = line.match(/^\s*(#{1,3})\s*(.+?)\s*$/);
+                if (heading) {
+                    closeList();
+                    output.push(formatArticleLine(line, characterBySlug, interactive, headings[headingIndex++].id, footnoteState, false, null, world));
                     continue;
                 }
                 const listItem = line.match(/^\s*[-*]\s+(.+)$/);
                 if (listItem) {
                     if (!inList) { output.push('<ul class="list-disc ml-6 my-3">'); inList = true; }
-                    output.push(`<li>${formatArticleLine(listItem[1], characterBySlug, interactive)}</li>`);
+                    output.push(`<li>${formatArticleLine(listItem[1], characterBySlug, interactive, null, footnoteState, true, null, world)}</li>`);
                     continue;
                 }
-                if (inList) { output.push('</ul>'); inList = false; }
-                output.push(line ? formatArticleLine(line, characterBySlug, interactive) : '<div class="h-2"></div>');
+                closeList();
+                output.push(line ? formatArticleLine(line, characterBySlug, interactive, null, footnoteState, false, editTarget ? { target: editTarget, index } : null, world) : '<div class="h-2"></div>');
             }
-            if (inList) output.push('</ul>');
+            closeList();
+            if (footnotes.size) {
+                const referencesHeading = headings.find(heading => articleHeadingSlug(heading.title) === 'references');
+                const hasReferencesHeading = referencesHeading && !referencesHeading.generated;
+                const referencesId = referencesHeading?.id || articleHeadingSlug('References');
+                output.push(`<section class="article-references mt-8 border-t border-[#45455b] pt-4">${hasReferencesHeading ? '' : `<h2 id="${escapeHtml(referencesId)}">References</h2>`}<ol data-footnotes-list class="list-decimal space-y-2 pl-6 text-base">${[...footnotes].map(([key, text], index) => {
+                    const number = index + 1;
+                    const citations = footnoteState.citations.get(key) || [];
+                    const backlinks = citations.map(citationId =>
+                        `<a href="#${escapeHtml(citationId)}" class="ml-1 text-amber-300 underline" aria-label="Back to citation ${number}">↩</a>`
+                    ).join('');
+                    return `<li id="reference-${number}" data-footnote-definition="${escapeHtml(key)}">${formatArticleLine(text, characterBySlug, interactive, null, null, true, null, world)}<span class="reference-backlinks">${backlinks}</span></li>`;
+                }).join('')}</ol></section>`);
+            }
             return output.join('');
         }
 
-        function formatArticleLine(line, characterBySlug, interactive) {
+        function formatArticleLine(line, characterBySlug, interactive, headingId = null, footnoteState = null, inlineOnly = false, paragraphContext = null, world = null) {
+                const citations = [];
+                if (footnoteState) {
+                    line = line.replace(/\[\^([^\]]+)\]/g, (match, key) => {
+                        if (!footnoteState.definitions.has(key)) return match;
+                        const number = [...footnoteState.definitions.keys()].indexOf(key) + 1;
+                        const occurrences = footnoteState.citations.get(key) || [];
+                        const citationId = `citation-${number}-${occurrences.length + 1}`;
+                        occurrences.push(citationId);
+                        footnoteState.citations.set(key, occurrences);
+                        citations.push(`<sup><a href="#reference-${number}" id="${citationId}" data-footnote-reference="${escapeHtml(key)}" class="text-amber-300 underline">[${number}]</a></sup>`);
+                        return `\uE100${citations.length - 1}\uE101`;
+                    });
+                }
                 let safe = escapeHtml(line);
                 const links = [];
+                const wikiLinks = [];
+                safe = safe.replace(/\[\[wiki:([^|\]]+)(?:\|([^\]]+))?\]\]/g, (match, target, label) => {
+                    if (!isValidWikiTarget(world, target)) return match;
+                    const linkText = escapeHtml(label || getWikiLinkTargets(world).find(item => item.target === target)?.label || target);
+                    wikiLinks.push(interactive
+                        ? `<a href="#wiki=${encodeURIComponent(target)}" data-wiki-target="${escapeHtml(target)}" class="text-amber-300 underline">${linkText}</a>`
+                        : `<span data-wiki-target="${escapeHtml(target)}" class="text-amber-300 underline">${linkText}</span>`);
+                    return `\uE200${wikiLinks.length - 1}\uE201`;
+                });
                 safe = safe.replace(/\[((?:\\.|[^\]])+)\]\(([^)\s]+)\)/g, (match, label, escapedUrl) => {
                     const url = escapedUrl.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
                     if (!isSafeArticleLink(url)) return match;
@@ -1201,9 +1602,98 @@
                         : `<span class="text-amber-300">@${escapeHtml(name)}</span>`;
                 });
                 const heading = safe.match(/^\s*(#{1,3})\s*(.+?)\s*$/);
-                const restoreLinks = value => value.replace(/\uE000(\d+)\uE001/g, (token, index) => links[Number(index)] || token);
-                if (heading) return `<h${heading[1].length}>${restoreLinks(heading[2])}</h${heading[1].length}>`;
-                return `<p>${restoreLinks(safe)}</p>`;
+                const restoreMarkup = value => value
+                    .replace(/\uE000(\d+)\uE001/g, (token, index) => links[Number(index)] || token)
+                    .replace(/\uE200(\d+)\uE201/g, (token, index) => wikiLinks[Number(index)] || token)
+                    .replace(/\uE100(\d+)\uE101/g, (token, index) => citations[Number(index)] || token);
+                if (inlineOnly) return restoreMarkup(safe);
+                if (heading) return `<h${heading[1].length}${headingId ? ` id="${escapeHtml(headingId)}"` : ''}>${restoreMarkup(heading[2])}</h${heading[1].length}>`;
+                if (paragraphContext && interactive) {
+                    const editing = inlineParagraphEdit?.target === paragraphContext.target
+                        && inlineParagraphEdit.index === paragraphContext.index;
+                    if (editing) {
+                        return `<div class="article-paragraph-row">
+                            <label class="sr-only" for="inline-paragraph-draft">Edit paragraph</label>
+                            <textarea id="inline-paragraph-draft" class="my-2 min-h-28 w-full rounded border border-amber-500 bg-[#0e0e14] p-3 text-base text-white focus:outline-none focus:ring-2 focus:ring-amber-400">${escapeHtml(inlineParagraphEdit.draft ?? line)}</textarea>
+                            <div class="flex flex-wrap gap-2"><button type="button" onclick="saveArticleParagraphEdit()" class="min-h-11 rounded bg-amber-500 px-4 py-2 font-semibold text-black">Save paragraph</button><button type="button" onclick="cancelArticleParagraphEdit()" class="min-h-11 rounded border border-gray-600 px-4 py-2 text-gray-200">Cancel</button></div>
+                        </div>`;
+                    }
+                    return `<div class="article-paragraph-row"><p>${restoreMarkup(safe)}<button type="button" class="article-paragraph-edit" aria-label="Edit this paragraph" title="Edit this paragraph" onclick="editArticleParagraph('${escapeHtml(paragraphContext.target)}',${paragraphContext.index})"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button></p></div>`;
+                }
+                return `<p>${restoreMarkup(safe)}</p>`;
+        }
+
+        function getArticleTextForTarget(world, target) {
+            if (target === 'world') return world.article || world.lore || '';
+            if (target.startsWith('character:')) {
+                const character = world.characters.find(item => item.id === target.slice('character:'.length));
+                return character?.article || character?.bio || '';
+            }
+            if (target.startsWith('page:')) return world.pages?.[target.slice('page:'.length)] || '';
+            return null;
+        }
+
+        function editArticleParagraph(target, index) {
+            const world = worldsData.find(item => item.id === currentWorldId);
+            const article = world && getArticleTextForTarget(world, target);
+            const lines = String(article || '').split(/\r?\n/);
+            if (!article || !lines[index] || /^\s*(#{1,3}|[-*]\s|\[\[image:|\[\^[^\]]+\]:)/.test(lines[index])) return;
+            inlineParagraphEdit = { target, index, draft: lines[index] };
+            renderWikiContent();
+            document.getElementById('inline-paragraph-draft')?.focus();
+        }
+
+        function cancelArticleParagraphEdit() {
+            inlineParagraphEdit = null;
+            renderWikiContent();
+        }
+
+        async function saveArticleParagraphEdit() {
+            const world = worldsData.find(item => item.id === currentWorldId);
+            const edit = inlineParagraphEdit;
+            const replacement = document.getElementById('inline-paragraph-draft')?.value;
+            if (!world || !edit || replacement === undefined) return;
+            const current = getArticleTextForTarget(world, edit.target);
+            const lines = String(current || '').split(/\r?\n/);
+            if (edit.index >= lines.length) {
+                showToast('This paragraph changed. Reopen it and try again.');
+                inlineParagraphEdit = null;
+                renderWikiContent();
+                return;
+            }
+            const previous = current;
+            lines[edit.index] = replacement;
+            const updated = lines.join('\n');
+            if (edit.target === 'world') {
+                world.article = updated;
+                world.lore = updated;
+            } else if (edit.target.startsWith('character:')) {
+                const character = world.characters.find(item => item.id === edit.target.slice('character:'.length));
+                if (!character) return;
+                character.article = updated;
+            } else if (edit.target.startsWith('page:')) {
+                world.pages ||= {};
+                world.pages[edit.target.slice('page:'.length)] = updated;
+            }
+            inlineParagraphEdit = null;
+            try {
+                await saveWorld(world);
+                renderWikiContent();
+                showToast('Paragraph saved.');
+            } catch (error) {
+                console.error('Could not save paragraph:', error);
+                if (edit.target === 'world') {
+                    world.article = previous;
+                    world.lore = previous;
+                } else if (edit.target.startsWith('character:')) {
+                    const character = world.characters.find(item => item.id === edit.target.slice('character:'.length));
+                    if (character) character.article = previous;
+                } else if (edit.target.startsWith('page:')) {
+                    world.pages[edit.target.slice('page:'.length)] = previous;
+                }
+                showToast('Could not save this paragraph.');
+                renderWikiContent();
+            }
         }
 
         function isSafeArticleLink(url) {
@@ -1226,18 +1716,74 @@
             return `[${safeLabel}](${safeUrl})`;
         }
 
-        function renderVisualEditor(world, editorId, markdown) {
+        function renderVisualEditor(world, editorId, markdown, options = {}) {
             return `<div class="visual-editor space-y-3">
-                <p class="text-sm text-gray-300">Click the words below to change them. Use a button to add a heading, text, or picture.</p>
+                <p class="text-sm text-gray-300">Click the words below to change them. Add headings, tables, pictures, and linked citations as needed.</p>
                 <div role="toolbar" aria-label="Article formatting" class="flex flex-wrap gap-2 border-y border-[#3a3a4d] py-2">
                     <button type="button" onmousedown="event.preventDefault()" onclick="insertEditorBlock('${editorId}','section')" class="min-h-11 border border-[#3a3a4d] rounded px-3 py-2 text-sm hover:border-amber-400">Add a heading</button>
                     <button type="button" onmousedown="event.preventDefault()" onclick="insertEditorBlock('${editorId}','paragraph')" class="min-h-11 border border-[#3a3a4d] rounded px-3 py-2 text-sm hover:border-amber-400">Add text</button>
                     <button type="button" onmousedown="event.preventDefault()" onclick="document.execCommand('bold')" class="min-h-11 border border-[#3a3a4d] rounded px-3 py-2 text-sm hover:border-amber-400"><strong>Bold text</strong></button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="insertEditorTable('${editorId}')" class="min-h-11 border border-[#3a3a4d] rounded px-3 py-2 text-sm hover:border-amber-400">Add table</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="appendEditorTableRow('${editorId}')" class="min-h-11 border border-[#3a3a4d] rounded px-3 py-2 text-sm hover:border-amber-400">Add table row</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="openArticleLinkDialog('${editorId}')" class="min-h-11 border border-[#3a3a4d] rounded px-3 py-2 text-sm hover:border-amber-400">Insert link</button>
                     <button type="button" onmousedown="event.preventDefault()" onclick="chooseArticleImage('${editorId}')" class="min-h-11 border border-[#3a3a4d] rounded px-3 py-2 text-sm hover:border-amber-400">Add a picture</button>
+                    ${options.characterSections ? `<details class="relative">
+                        <summary class="min-h-11 cursor-pointer list-none border border-[#3a3a4d] rounded px-3 py-2 text-sm hover:border-amber-400">Character sections</summary>
+                        <div class="absolute left-0 top-full z-20 mt-1 flex min-w-48 flex-col rounded border border-[#3a3a4d] bg-[#181822] p-1 shadow-lg">${['Game Description', 'Soulstone Description', 'Skill', 'Magic Candy Skill', 'Changelog', 'Appearance', 'Personality', 'Relationships', 'Age Notes', 'Trivia', 'References'].map(section => `<button type="button" onmousedown="event.preventDefault()" onclick="insertEditorBlock('${editorId}','section','${section}'); this.closest('details').open=false" class="px-3 py-2 text-left text-sm text-gray-200 hover:bg-[#282832]">${section}</button>`).join('')}</div>
+                    </details>` : ''}
                     <input id="image-file-${editorId}" type="file" accept="image/*" class="hidden" aria-label="Choose a picture" onchange="openArticleImageDialog(this.files[0],'${editorId}'); this.value='';">
                 </div>
                 <div id="${editorId}" class="article-content visual-article-editor min-h-64 border border-[#3a3a4d] rounded p-4 text-lg focus:outline-none focus:ring-2 focus:ring-amber-400" contenteditable="true" role="textbox" aria-label="Page text. Click to write." aria-multiline="true" spellcheck="true">${markdown ? renderArticleMarkdown(markdown, world, false) : '<p><br></p>'}</div>
             </div>`;
+        }
+
+        function insertEditorTable(editorId) {
+            const editor = document.getElementById(editorId);
+            if (!editor) return;
+            const table = document.createElement('table');
+            table.dataset.columnAlignments = 'left,left';
+            table.className = 'article-table min-w-full text-left text-sm';
+            table.innerHTML = '<thead><tr><th scope="col">Attribute</th><th scope="col">Details</th></tr></thead><tbody><tr><td><br></td><td><br></td></tr></tbody>';
+            const wrapper = document.createElement('div');
+            wrapper.className = 'my-4 overflow-x-auto';
+            wrapper.appendChild(table);
+            const continuation = document.createElement('p');
+            continuation.innerHTML = '<br>';
+            const fragment = document.createDocumentFragment();
+            fragment.append(wrapper, continuation);
+            const selection = window.getSelection();
+            const selectedRange = selection?.rangeCount ? selection.getRangeAt(0) : null;
+            insertEditorNode(editor, fragment, selectedRange);
+            const caret = document.createRange();
+            caret.selectNodeContents(table.tBodies[0].rows[0].cells[0]);
+            caret.collapse(false);
+            selection?.removeAllRanges();
+            selection?.addRange(caret);
+            editor.focus();
+        }
+
+        function appendEditorTableRow(editorId) {
+            const editor = document.getElementById(editorId);
+            const selection = window.getSelection();
+            let table = selection?.anchorNode;
+            while (table && table !== editor && table.tagName !== 'TABLE') table = table.parentNode;
+            if (!editor || !table || table === editor) {
+                showToast('Place the cursor inside a table first.');
+                return;
+            }
+            const columnCount = table.rows[0]?.cells.length || 0;
+            if (!columnCount) {
+                showToast('This table has no columns.');
+                return;
+            }
+            const row = table.tBodies[0]?.insertRow() || table.createTBody().insertRow();
+            for (let index = 0; index < columnCount; index++) row.insertCell().innerHTML = '<br>';
+            const caret = document.createRange();
+            caret.selectNodeContents(row.cells[0]);
+            caret.collapse(false);
+            selection.removeAllRanges();
+            selection.addRange(caret);
+            editor.focus();
         }
 
         function serializeEditorInline(node) {
@@ -1245,11 +1791,36 @@
             if (node.nodeType !== Node.ELEMENT_NODE) return '';
             const text = [...node.childNodes].map(serializeEditorInline).join('');
             if (node.tagName === 'BR') return '\n';
+            if (node.dataset?.footnoteReference) return `[^${node.dataset.footnoteReference}]`;
+            if (node.dataset?.wikiTarget) return `[[wiki:${node.dataset.wikiTarget}|${text}]]`;
             const linkHref = node.dataset?.articleLink || (node.tagName === 'A' ? node.getAttribute('href') : '');
             if (linkHref) return articleLinkMarkdown(text, linkHref);
             if (node.tagName === 'STRONG' || node.tagName === 'B') return `**${text}**`;
             if (node.tagName === 'EM' || node.tagName === 'I') return `*${text}*`;
             return text;
+        }
+
+        function serializeEditorTable(table) {
+            const rows = [...table.querySelectorAll('tr')].map(row =>
+                [...row.children].filter(cell => cell.tagName === 'TH' || cell.tagName === 'TD')
+            );
+            if (!rows.length || !rows[0].length) return '';
+            const alignments = (table.dataset.columnAlignments || '').split(',');
+            const serializeCell = cell => serializeEditorInline(cell)
+                .replace(/\s*\n+\s*/g, ' ')
+                .replace(/\|/g, '\\|')
+                .trim();
+            const header = rows[0].map(serializeCell);
+            const separator = header.map((_, index) => {
+                if (alignments[index] === 'center') return ':---:';
+                if (alignments[index] === 'right') return '---:';
+                return ':---';
+            });
+            return [
+                `| ${header.join(' | ')} |`,
+                `| ${separator.join(' | ')} |`,
+                ...rows.slice(1).map(row => `| ${header.map((_, index) => serializeCell(row[index] || document.createElement('td'))).join(' | ')} |`)
+            ].join('\n');
         }
 
         function serializeVisualEditor(editorId) {
@@ -1272,6 +1843,18 @@
                     const depth = '#'.repeat(Number(node.tagName[1]));
                     const heading = serializeEditorInline(node).trim();
                     if (heading) lines.push(`${depth} ${heading}`);
+                } else if (node.tagName === 'TABLE') {
+                    const table = serializeEditorTable(node);
+                    if (table) lines.push(table);
+                } else if (node.tagName === 'OL' && node.hasAttribute('data-footnotes-list')) {
+                    [...node.children].filter(child => child.tagName === 'LI' && child.dataset.footnoteDefinition).forEach(item => {
+                        const content = [...item.childNodes]
+                            .filter(child => !(child.nodeType === Node.ELEMENT_NODE && child.classList.contains('reference-backlinks')))
+                            .map(serializeEditorInline)
+                            .join('')
+                            .trim();
+                        lines.push(`[^${item.dataset.footnoteDefinition}]: ${content}`);
+                    });
                 } else if (node.tagName === 'UL' || node.tagName === 'OL') {
                     [...node.children].filter(child => child.tagName === 'LI').forEach(child => lines.push(`- ${serializeEditorInline(child).trim()}`));
                 } else if (node.tagName === 'P' && [...node.children].some(child =>
@@ -1306,11 +1889,11 @@
             range.insertNode(node);
         }
 
-        function insertEditorBlock(editorId, kind) {
+        function insertEditorBlock(editorId, kind, sectionTitle = '') {
             const editor = document.getElementById(editorId);
             if (!editor) return;
             const heading = document.createElement(kind === 'section' ? 'h2' : 'p');
-            heading.textContent = kind === 'section' ? 'New heading' : 'Write here…';
+            heading.textContent = kind === 'section' ? (sectionTitle || 'New heading') : 'Write here…';
             const paragraph = kind === 'section' ? document.createElement('p') : null;
             if (paragraph) paragraph.innerHTML = '<br>';
             const selection = window.getSelection();
@@ -1531,6 +2114,7 @@
             currentWikiTab = 'articles';
             articleEditing = false;
             pageEditingKey = null;
+            inlineParagraphEdit = null;
             setWikiTab('articles');
         }
 
@@ -1593,7 +2177,7 @@
             }
             return `<section class="mt-8 border-t border-[#323244] pt-5">
                 ${text ? '<h2 class="font-wiki-title text-xl text-amber-400 mb-3">Story</h2>' : ''}
-                <div class="article-content text-lg">${text ? renderArticleMarkdown(text, world) : '<p class="italic text-gray-400">Nothing written yet.</p>'}</div>
+                <div class="article-content text-lg">${text ? `${renderArticleContents(text)}${renderArticleMarkdown(text, world, true, `page:${key}`)}` : '<p class="italic text-gray-400">Nothing written yet.</p>'}</div>
                 ${showEdit ? `<button onclick="editWikiPage('${key}')" class="mt-3 px-4 py-2 border border-amber-500/60 text-amber-200 rounded font-wiki-title text-sm">Edit page</button>` : ''}
             </section>`;
         }
@@ -1701,19 +2285,52 @@
 
         function renderRelationsEditor(world) {
             return `<div class="max-w-3xl mx-auto"><div class="border-b border-[#323244] pb-4 mb-6"><div class="text-xs font-pixel text-amber-400 mb-2">EDIT OATHS &amp; BONDS</div><h1 class="font-wiki-title text-3xl font-bold text-white">Amend Bonds &amp; Feuds</h1></div>
-                <div id="relations-editor-list" class="space-y-4">${world.relations.map(relation => `<div class="relation-entry bg-[#1a1a24] border border-[#323246] rounded p-4 space-y-2">
-                    <div class="grid gap-2 sm:grid-cols-3"><input class="relation-from bg-[#0e0e14] border border-[#3a3a4d] rounded px-3 py-2 text-white" aria-label="From" placeholder="First character" value="${escapeHtml(relation.from)}"><input class="relation-type bg-[#0e0e14] border border-[#3a3a4d] rounded px-3 py-2 text-white" aria-label="Bond" placeholder="Bond or feud" value="${escapeHtml(relation.type)}"><input class="relation-to bg-[#0e0e14] border border-[#3a3a4d] rounded px-3 py-2 text-white" aria-label="To" placeholder="Second character" value="${escapeHtml(relation.to)}"></div>
-                    <textarea class="relation-desc w-full bg-[#0e0e14] border border-[#3a3a4d] rounded px-3 py-2 text-white" aria-label="Description" placeholder="The tale of their bond">${escapeHtml(relation.desc)}</textarea>
+                <div id="relations-editor-list" class="space-y-4">${world.relations.map(relation => `<div class="relation-entry bg-[#1a1a24] border border-[#323246] rounded-lg space-y-3">
+                    <div class="grid gap-3 sm:grid-cols-3"><label class="block text-sm text-amber-200">From<input class="relation-from mt-1 min-h-11 w-full bg-[#0e0e14] border border-[#3a3a4d] rounded px-3 py-2 text-white" aria-label="From" placeholder="First character" value="${escapeHtml(relation.from)}"></label><label class="block text-sm text-amber-200">Connection<input class="relation-type mt-1 min-h-11 w-full bg-[#0e0e14] border border-[#3a3a4d] rounded px-3 py-2 text-white" aria-label="Bond" placeholder="Bond or feud" value="${escapeHtml(relation.type)}"></label><label class="block text-sm text-amber-200">To<input class="relation-to mt-1 min-h-11 w-full bg-[#0e0e14] border border-[#3a3a4d] rounded px-3 py-2 text-white" aria-label="To" placeholder="Second character" value="${escapeHtml(relation.to)}"></label></div>
+                    <label class="flex min-h-11 items-center gap-3 text-sm text-gray-200"><input class="relation-reciprocal h-5 w-5 accent-amber-500" type="checkbox" ${relation.reciprocal !== false ? 'checked' : ''}>This connection goes both ways</label>
+                    <label class="block text-sm text-amber-200">Description<textarea class="relation-desc mt-1 min-h-20 w-full bg-[#0e0e14] border border-[#3a3a4d] rounded px-3 py-2 text-white" aria-label="Description" placeholder="The tale of their bond">${escapeHtml(relation.desc)}</textarea></label>
+                    <button type="button" onclick="this.closest('.relation-entry').remove()" class="min-h-11 px-3 text-sm text-red-300 underline">Remove connection</button>
                 </div>`).join('')}</div>
                 <button onclick="addRelationEditor()" class="mt-3 text-amber-300 underline">+ Add a bond or feud</button>
                 <div class="mt-6"><h2 class="font-wiki-title text-xl text-amber-400 mb-2">Article text</h2>${renderVisualEditor(world, 'page-relations', world.pages?.relations || '')}</div>
-                <div class="flex gap-2 mt-6"><button onclick="saveRelations()" class="px-4 py-2 bg-amber-600 text-black rounded font-wiki-title text-sm">Save bonds</button><button onclick="relationsEditing=false; renderWikiContent()" class="px-4 py-2 border border-gray-600 rounded font-wiki-title text-sm">Cancel</button></div></div>`;
+                <div class="flex flex-col-reverse gap-3 mt-6 sm:flex-row"><button onclick="saveRelations()" class="min-h-11 px-4 py-2 bg-amber-600 text-black rounded font-wiki-title text-sm">Save bonds</button><button onclick="relationsEditing=false; renderWikiContent()" class="min-h-11 px-4 py-2 border border-gray-600 rounded font-wiki-title text-sm">Cancel</button></div></div>`;
+        }
+
+        function editInlineRelationDescription(index) {
+            inlineRelationEditIndex = index;
+            renderWikiContent();
+            document.getElementById('inline-relation-description')?.focus();
+        }
+
+        function cancelInlineRelationDescription() {
+            inlineRelationEditIndex = null;
+            renderWikiContent();
+        }
+
+        async function saveInlineRelationDescription() {
+            const world = worldsData.find(item => item.id === currentWorldId);
+            const relation = world?.relations[inlineRelationEditIndex];
+            const input = document.getElementById('inline-relation-description');
+            if (!relation || !input) return;
+            const previous = relation.desc;
+            relation.desc = input.value.trim();
+            inlineRelationEditIndex = null;
+            try {
+                await saveWorld(world);
+                renderWikiContent();
+                showToast('Paragraph saved.');
+            } catch (error) {
+                console.error('Could not save relationship description:', error);
+                relation.desc = previous;
+                showToast('Could not save this paragraph.');
+                renderWikiContent();
+            }
         }
 
         function addRelationEditor() {
             const row = document.createElement('div');
-            row.className = 'relation-entry bg-[#1a1a24] border border-[#323246] rounded p-4 space-y-2';
-            row.innerHTML = '<div class="grid gap-2 sm:grid-cols-3"><input class="relation-from bg-[#0e0e14] border border-[#3a3a4d] rounded px-3 py-2 text-white" aria-label="From" placeholder="First character"><input class="relation-type bg-[#0e0e14] border border-[#3a3a4d] rounded px-3 py-2 text-white" aria-label="Bond" placeholder="Bond or feud"><input class="relation-to bg-[#0e0e14] border border-[#3a3a4d] rounded px-3 py-2 text-white" aria-label="To" placeholder="Second character"></div><textarea class="relation-desc w-full bg-[#0e0e14] border border-[#3a3a4d] rounded px-3 py-2 text-white" aria-label="Description" placeholder="The tale of their bond"></textarea>';
+            row.className = 'relation-entry bg-[#1a1a24] border border-[#323246] rounded-lg space-y-3';
+            row.innerHTML = '<div class="grid gap-3 sm:grid-cols-3"><label class="block text-sm text-amber-200">From<input class="relation-from mt-1 min-h-11 w-full bg-[#0e0e14] border border-[#3a3a4d] rounded px-3 py-2 text-white" aria-label="From" placeholder="First character"></label><label class="block text-sm text-amber-200">Connection<input class="relation-type mt-1 min-h-11 w-full bg-[#0e0e14] border border-[#3a3a4d] rounded px-3 py-2 text-white" aria-label="Bond" placeholder="Bond or feud"></label><label class="block text-sm text-amber-200">To<input class="relation-to mt-1 min-h-11 w-full bg-[#0e0e14] border border-[#3a3a4d] rounded px-3 py-2 text-white" aria-label="To" placeholder="Second character"></label></div><label class="flex min-h-11 items-center gap-3 text-sm text-gray-200"><input class="relation-reciprocal h-5 w-5 accent-amber-500" type="checkbox" checked>This connection goes both ways</label><label class="block text-sm text-amber-200">Description<textarea class="relation-desc mt-1 min-h-20 w-full bg-[#0e0e14] border border-[#3a3a4d] rounded px-3 py-2 text-white" aria-label="Description" placeholder="The tale of their bond"></textarea></label><button type="button" onclick="this.closest(\'.relation-entry\').remove()" class="min-h-11 px-3 text-sm text-red-300 underline">Remove connection</button>';
             document.getElementById('relations-editor-list').appendChild(row);
         }
 
@@ -1735,12 +2352,13 @@
                 const to = row.querySelector('.relation-to').value.trim();
                 const type = row.querySelector('.relation-type').value.trim();
                 const desc = row.querySelector('.relation-desc').value.trim();
+                const reciprocal = row.querySelector('.relation-reciprocal').checked;
                 if (!from && !to && !type && !desc) continue;
                 if (!from || !to || !type) {
                     showToast('Enter both people and the kind of connection.');
                     return;
                 }
-                relations.push({ from, to, type, desc });
+                relations.push({ from, to, type, desc, reciprocal });
             }
             try {
                 world.pages ||= {};
@@ -1804,74 +2422,125 @@
             }
         }
 
+        async function extractWordDocumentsFromZip(file) {
+            const reader = new zip.ZipReader(new zip.BlobReader(file));
+            try {
+                const entries = await reader.getEntries();
+                const legacyWordFiles = entries.filter(entry => !entry.directory && /\.doc$/i.test(entry.filename));
+                if (legacyWordFiles.length) {
+                    throw new Error('This archive contains a legacy .doc file. Save it as .docx and try again.');
+                }
+                const documents = entries.filter(entry =>
+                    !entry.directory &&
+                    /\.docx$/i.test(entry.filename) &&
+                    !/(^|\/)(?:__MACOSX|~\$)/i.test(entry.filename)
+                );
+                if (!documents.length) throw new Error('No .docx Word documents were found in this ZIP.');
+                const files = [];
+                for (const entry of documents) {
+                    const blob = await entry.getData(new zip.BlobWriter());
+                    const filename = entry.filename.split('/').pop();
+                    files.push(new File([blob], filename, {
+                        type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+                    }));
+                }
+                return files;
+            } finally {
+                await reader.close();
+            }
+        }
+
         async function convertGoogleDoc(file) {
             if (!file) return;
-            const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+            const isZip = file.type === 'application/zip' || /\.zip$/i.test(file.name);
+            const isPdf = !isZip && (file.type === 'application/pdf' || /\.pdf$/i.test(file.name));
+            if (isZip && !window.zip) {
+                showToast('The ZIP tool did not load.');
+                return;
+            }
             if (!isPdf && !window.mammoth) {
                 showToast('The Google Docs importer did not load.');
                 return;
             }
             try {
                 const world = worldsData.find(item => item.id === currentWorldId);
-                let article;
-                let conversionMessages = [];
-                if (isPdf) {
-                    const pdfjsLib = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.min.mjs');
-                    article = await convertPdfToArticle(file, pdfjsLib);
-                } else {
-                    const result = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() });
-                    const parsed = new DOMParser().parseFromString(result.value, 'text/html');
-                    const lines = [];
-                    const toMarkdown = async node => {
-                        if (node.nodeType === Node.TEXT_NODE) return node.nodeValue;
-                        if (node.nodeType !== Node.ELEMENT_NODE) return '';
-                        if (node.tagName === 'IMG' && node.src.startsWith('data:')) {
-                            const response = await fetch(node.src);
-                            const filename = await storeWorldImage(world, await response.blob(), `doc-image-${Date.now()}.png`);
-                            return `\n[[image:${filename}|${node.alt || filename}|right]]\n`;
+                const files = isZip ? await extractWordDocumentsFromZip(file) : [file];
+                const convertedArticles = [];
+                const conversionMessages = [];
+                for (const documentFile of files) {
+                    const documentIsPdf = documentFile.type === 'application/pdf' || /\.pdf$/i.test(documentFile.name);
+                    let article;
+                    if (documentIsPdf) {
+                        const pdfjsLib = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.min.mjs');
+                        article = await convertPdfToArticle(documentFile, pdfjsLib);
+                    } else {
+                        const result = await mammoth.convertToHtml({ arrayBuffer: await documentFile.arrayBuffer() });
+                        const parsed = new DOMParser().parseFromString(result.value, 'text/html');
+                        const lines = [];
+                        const toMarkdown = async node => {
+                            if (node.nodeType === Node.TEXT_NODE) return node.nodeValue;
+                            if (node.nodeType !== Node.ELEMENT_NODE) return '';
+                            if (node.tagName === 'IMG' && node.src.startsWith('data:')) {
+                                const response = await fetch(node.src);
+                                const filename = await storeWorldImage(world, await response.blob(), `doc-image-${Date.now()}.png`);
+                                return `\n[[image:${filename}|${node.alt || filename}|right]]\n`;
+                            }
+                            const content = [];
+                            for (const child of node.childNodes) content.push(await toMarkdown(child));
+                            const text = content.join('');
+                            if (node.tagName === 'BR') return '\n';
+                            if (node.tagName === 'STRONG' || node.tagName === 'B') return `**${text}**`;
+                            if (node.tagName === 'EM' || node.tagName === 'I') return `*${text}*`;
+                            if (node.tagName === 'A') return articleLinkMarkdown(text, node.getAttribute('href'));
+                            return text;
+                        };
+                        for (const node of parsed.body.children) {
+                            if (/^H[1-3]$/.test(node.tagName)) lines.push(`${'#'.repeat(Number(node.tagName[1]))} ${node.textContent.trim()}`);
+                            else if (node.tagName === 'P') lines.push((await toMarkdown(node)).trim());
+                            else if (node.tagName === 'UL' || node.tagName === 'OL')
+                                for (const item of node.querySelectorAll('li')) lines.push(`- ${(await toMarkdown(item)).trim()}`);
                         }
-                        const content = [];
-                        for (const child of node.childNodes) content.push(await toMarkdown(child));
-                        const text = content.join('');
-                        if (node.tagName === 'BR') return '\n';
-                        if (node.tagName === 'STRONG' || node.tagName === 'B') return `**${text}**`;
-                        if (node.tagName === 'EM' || node.tagName === 'I') return `*${text}*`;
-                        if (node.tagName === 'A') return articleLinkMarkdown(text, node.getAttribute('href'));
-                        return text;
-                    };
-                    for (const node of parsed.body.children) {
-                        if (/^H[1-3]$/.test(node.tagName)) lines.push(`${'#'.repeat(Number(node.tagName[1]))} ${node.textContent.trim()}`);
-                        else if (node.tagName === 'P') lines.push((await toMarkdown(node)).trim());
-                        else if (node.tagName === 'UL' || node.tagName === 'OL')
-                            for (const item of node.querySelectorAll('li')) lines.push(`- ${(await toMarkdown(item)).trim()}`);
+                        article = lines.join('\n\n');
+                        conversionMessages.push(...result.messages);
                     }
-                    article = lines.join('\n\n');
-                    conversionMessages = result.messages;
+                    const content = article.trim();
+                    if (content) {
+                        if (files.length > 1) {
+                            const title = documentFile.name.replace(/\.docx$/i, '').replace(/[\r\n#]/g, ' ').trim();
+                            convertedArticles.push(`# ${title}\n\n${content}`);
+                        } else {
+                            convertedArticles.push(content);
+                        }
+                    }
                 }
-                if (!article.trim()) {
+                if (!convertedArticles.length) {
                     document.getElementById('docs-input').value = '';
                     showToast(isPdf
                         ? 'No selectable text was found. If this is a scan, run OCR first and import the recognized text.'
                         : 'No readable text was found in this document.');
                     return;
                 }
-                world.article = article;
+                world.article = convertedArticles.join('\n\n');
                 await saveWorld(world);
                 document.getElementById('docs-input').value = '';
                 currentArticleKey = 'world';
-                currentWikiTab = 'articles';
+                currentWikiTab = 'world';
                 articleEditing = false;
-                setWikiTab('articles');
+                setWikiTab('world');
                 showToast(isPdf
                     ? 'PDF text and headings were added to the page. Use DOCX to keep pictures.'
-                    : 'Your document was added to the page.');
+                    : files.length > 1
+                        ? `${files.length} Word documents were added to the page.`
+                        : 'Your document was added to the page.');
                 if (conversionMessages.length) console.warn('Document conversion notes:', conversionMessages);
             } catch (error) {
                 console.error('Could not convert document:', error);
                 document.getElementById('docs-input').value = '';
-                showToast(isPdf
-                    ? 'Could not open this PDF. Check the file and your connection, then try again.'
-                    : 'Could not open this document.');
+                showToast(isZip
+                    ? `Could not import this ZIP: ${error.message}`
+                    : isPdf
+                        ? 'Could not open this PDF. Check the file and your connection, then try again.'
+                        : 'Could not open this document.');
             }
         }
 
@@ -2027,12 +2696,16 @@
             overviewEditing = false;
             pageEditingKey = null;
             relationsEditing = false;
+            inlineParagraphEdit = null;
+            inlineRelationEditIndex = null;
             renderWiki();
         }
 
         function setWikiTab(tabName) {
             playBlip(480);
             currentWikiTab = tabName;
+            inlineParagraphEdit = null;
+            inlineRelationEditIndex = null;
 
             document.querySelectorAll('.wiki-nav-btn').forEach(btn => btn.classList.remove('active'));
 
@@ -2090,7 +2763,7 @@
                         <div id="character-page-properties" class="mt-2">${renderCharacterPropertyRows(world, character, 'character-page-reference-options')}</div>
                         <button type="button" onclick="addCharacterPageProperty()" class="mt-2 text-amber-300 underline">Add another detail</button>
                     </section>
-                    <div><h2 class="font-wiki-title text-xl text-amber-400 mb-2">Story</h2>${renderVisualEditor(world, 'character-article-editor', article)}</div>
+                    <div><h2 class="font-wiki-title text-xl text-amber-400 mb-2">Story</h2>${renderVisualEditor(world, 'character-article-editor', article, { characterSections: true })}</div>
                     <div class="flex gap-2"><button onclick="saveArticle()" class="px-4 py-2 bg-amber-600 text-black rounded font-wiki-title text-sm">Save changes</button><button onclick="articleEditing=false; renderWikiContent()" class="px-4 py-2 border border-gray-600 rounded font-wiki-title text-sm">Cancel</button></div>
                   </div>`
                 : `<div class="flex flex-wrap items-start justify-between gap-4 border-b border-[#323244] pb-4 mb-6">
@@ -2098,10 +2771,11 @@
                        <div class="flex flex-wrap gap-2">
                            <button onclick="exportCharacter('${escapeHtml(character.id)}')" aria-label="Download character page as ZIP" title="Download this page, its details, and its pictures" class="px-4 py-2 border border-amber-500/60 text-amber-200 rounded font-wiki-title text-sm">Download character page</button>
                            <button onclick="editArticle()" class="px-4 py-2 bg-amber-600 text-black rounded font-wiki-title text-sm">Edit page</button>
+                           <button onclick="deleteCharacter('${escapeHtml(character.id)}')" class="min-h-11 px-4 py-2 border border-red-500/50 text-red-300 rounded font-wiki-title text-sm">Delete</button>
                        </div>
                    </div>
                    <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
-                       <article class="article-content leading-relaxed text-lg">${renderArticleMarkdown(article, world)}</article>
+                       <article class="article-content leading-relaxed text-lg">${renderArticleContents(article)}${renderArticleMarkdown(article, world, true, `character:${character.id}`)}</article>
                        <aside class="border border-[#3a3a4d] p-4 h-fit"><h2 class="font-wiki-title text-center text-amber-300 mb-3">${escapeHtml(character.name)}</h2><dl class="space-y-2 text-sm"><div><dt class="text-gray-400">Family</dt><dd>${escapeHtml(character.house || '')}</dd></div><div><dt class="text-gray-400">Role</dt><dd>${escapeHtml(character.role || '')}</dd></div><div><dt class="text-gray-400">Status</dt><dd>${escapeHtml(character.status || '')}</dd></div>${Object.entries(character.properties || {}).map(([key, value]) => `<div><dt class="text-gray-400">${escapeHtml(key)}</dt><dd>${renderPropertyValue(world, value)}</dd></div>`).join('')}</dl></aside>
                    </div>`;
             return `<div>${page}</div>`;
@@ -2134,6 +2808,12 @@
                     if (target) addEdge(character, target, key);
                 });
             });
+            const relationEdges = world.relations.map(relation => ({
+                from: resolveCharacterReference(world, relation.from),
+                to: resolveCharacterReference(world, relation.to),
+                label: relation.type,
+                reciprocal: relation.reciprocal !== false
+            })).filter(edge => edge.from && edge.to && edge.from.id !== edge.to.id);
             const width = 760, height = Math.max(300, nodes.length * 100);
             const positions = nodes.map((node, index) => {
                 const angle = nodes.length ? (index / nodes.length) * Math.PI * 2 - Math.PI / 2 : 0;
@@ -2143,6 +2823,11 @@
             return `<div class="border-b border-[#323244] pb-4 mb-6"><div class="text-xs font-pixel text-amber-400 mb-2">THREADS OF FATE</div><h1 class="font-wiki-title text-3xl font-bold text-white">Character Links</h1></div>
                 <p class="font-wiki-body italic text-gray-300 mb-4">References with @names and character properties weave these links.</p>
                 <div class="overflow-x-auto border border-[#323244] rounded bg-[#171720]"><svg viewBox="0 0 ${width} ${height}" class="w-full min-w-[600px]">
+                    <defs><marker id="relation-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#fbbf24"/></marker></defs>
+                    ${relationEdges.map(edge => {
+                        const a = point.get(edge.from.id), b = point.get(edge.to.id);
+                        return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#fbbf24" stroke-width="2" marker-end="url(#relation-arrow)"${edge.reciprocal ? ' marker-start="url(#relation-arrow)"' : ''}/><text x="${(a.x+b.x)/2}" y="${(a.y+b.y)/2+14}" fill="#fde68a" text-anchor="middle" font-size="12">${escapeHtml(edge.label)}</text>`;
+                    }).join('')}
                     ${[...edges.values()].map(edge => {
                         const a = point.get(edge.from.id), b = point.get(edge.to.id);
                         return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#a16207" stroke-width="2"/><text x="${(a.x+b.x)/2}" y="${(a.y+b.y)/2-5}" fill="#fcd34d" text-anchor="middle" font-size="12">${escapeHtml(edge.labels.join(', '))}</text>`;
@@ -2190,7 +2875,7 @@
                                 <h2 class="font-wiki-title text-2xl text-amber-400 border-b border-[#2e2e3e] pb-2 mb-3">
                                     Story
                                 </h2>
-                                <div class="article-content text-lg">${renderArticleMarkdown(world.article || world.lore || '', world)}</div>
+                                <div class="article-content text-lg">${renderArticleContents(world.article || world.lore || '')}${renderArticleMarkdown(world.article || world.lore || '', world, true, 'world')}</div>
                             </div>
 
                             <div>
@@ -2297,20 +2982,20 @@
                     </p>
 
                     <div class="space-y-4">
-                        ${world.relations.map(rel => `
-                            <div class="bg-[#1a1a24] border border-[#323246] rounded-lg p-5">
+                        ${world.relations.map((rel, index) => `
+                            <div class="relation-card bg-[#1a1a24] border border-[#323246] rounded-lg">
                                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                                    <div class="flex flex-wrap items-center gap-3 font-wiki-title text-lg font-bold">
-                                        <span class="text-amber-300">${escapeHtml(rel.from)}</span>
-                                        <span class="text-xs font-pixel bg-amber-500/20 text-amber-300 px-2.5 py-1 rounded border border-amber-500/40">
-                                            ◄ ${escapeHtml(rel.type)} ►
+                                    <div class="flex flex-wrap items-center gap-2 sm:gap-3 font-wiki-title text-base sm:text-lg font-bold">
+                                        ${renderCharacterNameLink(world, rel.from)}
+                                        <span class="text-xs font-pixel bg-amber-500/20 text-amber-300 px-2 py-2 rounded border border-amber-500/40">
+                                            ${rel.reciprocal === false ? `→ ${escapeHtml(rel.type)} →` : `↔ ${escapeHtml(rel.type)} ↔`}
                                         </span>
-                                        <span class="text-amber-300">${escapeHtml(rel.to)}</span>
+                                        ${renderCharacterNameLink(world, rel.to)}
                                     </div>
                                 </div>
-                                <p class="font-wiki-body text-lg text-gray-300 leading-relaxed">
-                                    ${escapeHtml(rel.desc)}
-                                </p>
+                                ${inlineRelationEditIndex === index
+                                    ? `<label class="sr-only" for="inline-relation-description">Edit relationship description</label><textarea id="inline-relation-description" class="min-h-24 w-full rounded border border-amber-500 bg-[#0e0e14] p-3 text-base text-white">${escapeHtml(rel.desc)}</textarea><div class="mt-2 flex flex-wrap gap-2"><button onclick="saveInlineRelationDescription()" class="min-h-11 rounded bg-amber-500 px-4 py-2 font-semibold text-black">Save paragraph</button><button onclick="cancelInlineRelationDescription()" class="min-h-11 rounded border border-gray-600 px-4 py-2 text-gray-200">Cancel</button></div>`
+                                    : `<div class="article-paragraph-row"><p class="font-wiki-body text-base sm:text-lg text-gray-300 leading-relaxed">${escapeHtml(rel.desc)}<button type="button" class="article-paragraph-edit" aria-label="Edit this paragraph" title="Edit this paragraph" onclick="editInlineRelationDescription(${index})"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button></p></div>`}
                             </div>
                         `).join('')}
                     </div>
@@ -2397,6 +3082,56 @@
             showToast(`Created "${nameInput}".`);
         }
 
+        async function deleteCurrentWorld() {
+            const world = worldsData.find(item => item.id === currentWorldId);
+            if (!world) return;
+            if (worldsData.length < 2) {
+                showToast('Create or import another world before deleting the last one.');
+                return;
+            }
+            if (!window.confirm(`Delete “${world.name}” and all its characters and pictures? This cannot be undone.`)) return;
+            const nextWorld = worldsData.find(item => item.id !== world.id);
+            const db = await openDatabase();
+            try {
+                await new Promise((resolve, reject) => {
+                    const transaction = db.transaction(['worlds', 'images'], 'readwrite');
+                    transaction.objectStore('worlds').delete(world.id);
+                    (world.images || []).filter(image => image.storage !== 'opfs').forEach(image => {
+                        transaction.objectStore('images').delete(image.id);
+                    });
+                    transaction.oncomplete = resolve;
+                    transaction.onerror = () => reject(transaction.error);
+                    transaction.onabort = () => reject(transaction.error || new Error('World deletion was cancelled.'));
+                });
+            } catch (error) {
+                console.error('Could not delete world:', error);
+                showToast('Could not delete this world from this device.');
+                return;
+            } finally {
+                db.close();
+            }
+            worldsData = worldsData.filter(item => item.id !== world.id);
+            currentWorldId = nextWorld.id;
+            currentArticleKey = 'world';
+            articleEditing = false;
+            overviewEditing = false;
+            pageEditingKey = null;
+            relationsEditing = false;
+            inlineParagraphEdit = null;
+            inlineRelationEditIndex = null;
+            populateWorldSelectors();
+            document.getElementById('wiki-world-switcher').value = currentWorldId;
+            renderWiki();
+            for (const image of (world.images || []).filter(item => item.storage === 'opfs')) {
+                try {
+                    await removeStoredWorldImage(image);
+                } catch (error) {
+                    console.error(`Could not remove deleted world's picture ${image.filename}:`, error);
+                }
+            }
+            showToast(`Deleted “${world.name}”.`);
+        }
+
         function openNewCharModal() {
             playBlip(580);
             document.getElementById('char-modal-title').textContent = 'Add a character';
@@ -2467,6 +3202,61 @@
             showToast(`Added ${name}.`);
         }
 
+        async function deleteCharacter(characterId) {
+            const world = worldsData.find(item => item.id === currentWorldId);
+            const character = world?.characters.find(item => item.id === characterId);
+            if (!world || !character) return;
+            if (!window.confirm(`Delete ${character.name} and its family and relation links? This cannot be undone.`)) return;
+            const previous = JSON.parse(JSON.stringify(world));
+            const removedName = character.name.toLocaleLowerCase();
+            world.characters = world.characters.filter(item => item.id !== character.id);
+            world.relations = world.relations.filter(relation =>
+                String(relation.from).toLocaleLowerCase() !== removedName &&
+                String(relation.to).toLocaleLowerCase() !== removedName
+            );
+            world.article = removeWikiCharacterLinks(world.article, character.id);
+            world.lore = removeWikiCharacterLinks(world.lore, character.id);
+            world.pages = Object.fromEntries(Object.entries(world.pages || {})
+                .map(([key, text]) => [key, removeWikiCharacterLinks(text, character.id)]));
+            for (const other of world.characters) {
+                other.article = removeWikiCharacterLinks(other.article, character.id);
+                other.bio = removeWikiCharacterLinks(other.bio, character.id);
+                for (const [key, value] of Object.entries(other.properties || {})) {
+                    if (resolveCharacterReference({ characters: [character] }, value)) delete other.properties[key];
+                }
+            }
+            const usedImages = new Set(getArticleImageReferences(
+                world.article,
+                world.lore,
+                ...Object.values(world.pages || {}),
+                ...world.characters.flatMap(item => [item.article, item.bio])
+            ));
+            const removedImages = (world.images || []).filter(image => !usedImages.has(image.filename));
+            world.images = (world.images || []).filter(image => usedImages.has(image.filename));
+            try {
+                await saveWorld(world);
+            } catch (error) {
+                console.error('Could not delete character:', error);
+                Object.assign(world, previous);
+                showToast('Could not delete this character from this device.');
+                return;
+            }
+            for (const image of removedImages) {
+                try {
+                    await removeStoredWorldImage(image);
+                } catch (error) {
+                    console.error(`Could not remove unused picture ${image.filename}:`, error);
+                }
+            }
+            currentArticleKey = world.characters[0]?.id || 'world';
+            currentWikiTab = world.characters.length ? 'articles' : 'characters';
+            articleEditing = false;
+            inlineParagraphEdit = null;
+            inlineRelationEditIndex = null;
+            renderWiki();
+            showToast(`Deleted ${character.name}.`);
+        }
+
         function getArticleImageReferences(...articles) {
             const text = articles.filter(article => typeof article === 'string').join('\n');
             return [...new Set([...text.matchAll(/\[\[image:([^|\]]+)/gi)]
@@ -2505,6 +3295,31 @@
 
         function replaceCharacterImageReferences(text, filenames) {
             return replaceArticleImageReferences(text, filenames);
+        }
+
+        function rewriteWikiCharacterLinks(text, idMap) {
+            return String(text || '').replace(/\[\[wiki:character:([^|\]]+)(?:\|([^\]]+))?\]\]/g, (match, id, label) => {
+                const replacement = idMap.get(id);
+                return replacement ? `[[wiki:character:${replacement}|${label || ''}]]` : match;
+            });
+        }
+
+        function remapImportedCharacterLinks(text, originalId, newId, world) {
+            const idMap = new Map(originalId ? [[String(originalId), newId]] : []);
+            return String(text || '').replace(/\[\[wiki:character:([^|\]]+)(?:\|([^\]]+))?\]\]/g, (match, id, label) => {
+                if (idMap.has(id)) return `[[wiki:character:${idMap.get(id)}|${label || ''}]]`;
+                const linkedCharacter = label && resolveCharacterReference(world, label);
+                return linkedCharacter
+                    ? `[[wiki:character:${linkedCharacter.id}|${label}]]`
+                    : (label || id);
+            });
+        }
+
+        function removeWikiCharacterLinks(text, characterId) {
+            return String(text || '').replace(
+                new RegExp(`\\[\\[wiki:character:${String(characterId).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:\\|([^\\]]+))?\\]\\]`, 'g'),
+                (_, label) => label || ''
+            );
         }
 
         async function storeCharacterArchiveImage(world, entry, preferredName) {
@@ -2561,6 +3376,132 @@
 
         function safeArchiveName(value, fallback) {
             return String(value || '').replace(/[^a-z0-9-_ ]/gi, '').trim() || fallback;
+        }
+
+        function renderPortableArticle(markdown, world) {
+            const template = document.createElement('template');
+            template.innerHTML = `${renderArticleContents(markdown)}${renderArticleMarkdown(markdown, world)}`;
+            template.content.querySelectorAll('img[data-world-image]').forEach(image => {
+                const filename = image.dataset.worldImage;
+                image.src = `images/${filename.split('/').map(encodeURIComponent).join('/')}`;
+                image.removeAttribute('data-world-image');
+            });
+            const anchors = {
+                world: '#overview',
+                'tab:characters': '#people',
+                'tab:genealogy': '#family-tree',
+                'tab:relations': '#relations',
+                'tab:graph': '#character-links'
+            };
+            template.content.querySelectorAll('a[data-wiki-target]').forEach(link => {
+                const target = link.dataset.wikiTarget;
+                link.href = anchors[target] || `#character-${encodeURIComponent(target.slice('character:'.length))}`;
+                link.removeAttribute('data-wiki-target');
+            });
+            template.content.querySelectorAll('button[onclick^="openCharacterArticle"]').forEach(button => {
+                const target = button.getAttribute('onclick').match(/openCharacterArticle\('([^']+)'\)/)?.[1];
+                const character = world.characters.find(item => item.id === target);
+                if (!character) return;
+                const link = document.createElement('a');
+                link.href = `#character-${encodeURIComponent(target)}`;
+                link.className = button.className;
+                link.textContent = button.textContent;
+                button.replaceWith(link);
+            });
+            return template.innerHTML;
+        }
+
+        function createPortableWorldHtml(world, manifest) {
+            const characterPages = world.characters.map(character => `
+                <article id="character-${encodeURIComponent(character.id)}" class="card character">
+                    <h2>${escapeHtml(character.name)}</h2>
+                    <p class="muted">${escapeHtml([character.role, character.house].filter(Boolean).join(' · '))}</p>
+                    <dl class="infobox">${Object.entries({
+                        Family: character.house,
+                        Role: character.role,
+                        Status: character.status,
+                        ...(character.properties || {})
+                    }).filter(([, value]) => value).map(([key, value]) => `<div><dt>${escapeHtml(key)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}</dl>
+                    <div class="article">${renderPortableArticle(character.article || character.bio || '', world)}</div>
+                </article>`).join('');
+            const relationCards = world.relations.map(relation => `
+                <article class="card">
+                    <h3>${escapeHtml(relation.from)} ${relation.reciprocal === false ? '→' : '↔'} ${escapeHtml(relation.type)} ${relation.reciprocal === false ? '→' : '↔'} ${escapeHtml(relation.to)}</h3>
+                    <p>${escapeHtml(relation.desc || '')}</p>
+                </article>`).join('');
+            const json = JSON.stringify(manifest).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
+            return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><title>${escapeHtml(world.name)} — CLACTER Wiki</title>
+                <style>
+                    :root{color-scheme:dark;--bg:#111116;--panel:#1a1a24;--line:#3a3a4d;--gold:#fbbf24;--text:#f3f4f6;--muted:#a1a1aa;font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+                    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}header{position:sticky;top:0;z-index:2;background:#181822;border-bottom:1px solid var(--line);padding:.75rem max(1rem,env(safe-area-inset-left));display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+                    header strong{color:var(--gold);font-family:Georgia,serif;font-size:1.15rem}nav{display:flex;gap:.5rem;overflow:auto}a{color:var(--gold);text-underline-offset:.2em}nav a,.button{display:inline-flex;align-items:center;min-height:44px;padding:.5rem .75rem;border-radius:.5rem;background:#232332}
+                    main{max-width:1000px;margin:auto;padding:clamp(1rem,4vw,2.5rem)}h1,h2,h3{font-family:Georgia,serif;color:var(--gold);line-height:1.25}h1{font-size:clamp(2rem,6vw,3rem)}h2{font-size:clamp(1.35rem,4vw,2rem)}.muted{color:var(--muted)}.card{margin:1rem 0;padding:clamp(1rem,3vw,1.4rem);border:1px solid var(--line);border-radius:.75rem;background:var(--panel)}.infobox{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.5rem}.infobox div{padding:.5rem;border:1px solid var(--line);border-radius:.5rem}.infobox dt{color:var(--muted);font-size:.875rem}.infobox dd{margin:0;overflow-wrap:anywhere}.article img{max-width:100%;height:auto}.article figure{max-width:min(100%,16rem)}.article table{display:block;max-width:100%;overflow:auto;border-collapse:collapse}.article td,.article th{padding:.55rem .7rem;border:1px solid var(--line);text-align:left}.article th{color:var(--gold)}.article h1[id],.article h2[id],.article h3[id],article[id]{scroll-margin-top:6rem}
+                    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+                </style></head><body><header><strong>${escapeHtml(world.name)}</strong><nav aria-label="Wiki pages"><a href="#overview">Overview</a><a href="#people">People</a><a href="#family-tree">Family tree</a><a href="#relations">Relations</a><a href="#character-links">Character links</a></nav></header>
+                <main><section id="overview"><h1>${escapeHtml(world.name)}</h1><p class="muted">${escapeHtml(world.motto || '')}</p><div class="infobox"><div><dt>Time</dt><dd>${escapeHtml(world.era || '')}</dd></div><div><dt>Main city</dt><dd>${escapeHtml(world.capital || '')}</dd></div><div><dt>Leader</dt><dd>${escapeHtml(world.sovereign || '')}</dd></div></div><div class="article">${renderPortableArticle(world.article || world.lore || '', world)}</div><h2>Places</h2>${(world.geography || []).map(place => `<article class="card"><h3>${escapeHtml(place.name || '')}</h3><p>${escapeHtml(place.desc || '')}</p></article>`).join('')}</section>
+                <section id="people"><h2>People</h2>${world.characters.map(character => `<p><a href="#character-${encodeURIComponent(character.id)}">${escapeHtml(character.name)}</a></p>`).join('')}${characterPages}</section>
+                <section id="family-tree"><h2>Family tree</h2>${world.characters.map(character => {
+                    const parents = getCharacterParents(world, character).map(item => item.character.name);
+                    return parents.length ? `<article class="card"><h3>${escapeHtml(character.name)}</h3><p>Parents: ${escapeHtml(parents.join(', '))}</p></article>` : '';
+                }).join('')}</section>
+                <section id="relations"><h2>Relations</h2>${relationCards}${renderPortableArticle(world.pages?.relations || '', world)}</section>
+                <section id="character-links"><h2>Character links</h2>${world.characters.map(character => `<p><a href="#character-${encodeURIComponent(character.id)}">${escapeHtml(character.name)}</a></p>`).join('')}</section>
+                </main><script id="clacter-world-data" type="application/json">${json}<\/script></body></html>`;
+        }
+
+        async function exportWorldHtmlZip() {
+            const world = worldsData.find(item => item.id === currentWorldId);
+            if (!world) return;
+            if (!window.zip) {
+                showToast('The ZIP tool did not load.');
+                return;
+            }
+            let zipWriter;
+            try {
+                const images = world.images || [];
+                const totalBytes = images.reduce((sum, image) => sum + image.size, 0);
+                const baseName = safeArchiveName(world.name, 'clacter-world');
+                const manifestWorld = JSON.parse(JSON.stringify(world));
+                manifestWorld.images = images.map(({ filename, size, type }) => ({ filename, size, type }));
+                const manifest = { format: 'clacter-world', version: 1, world: manifestWorld };
+                const archiveName = `${baseName}-offline-wiki.zip`;
+                zipWriter = await createZipWriter(archiveName, totalBytes);
+                await zipWriter.add('index.html', new zip.TextReader(createPortableWorldHtml(world, manifest)));
+                await zipWriter.add('world.json', new zip.TextReader(JSON.stringify(manifest, null, 2)));
+                const appResponse = await fetch('./clacter.html');
+                if (!appResponse.ok) throw new Error('Could not include the CLACTER editor HTML in the archive.');
+                await zipWriter.add('clacter.html', new zip.TextReader(await appResponse.text()));
+                const usedCharacterNames = new Set();
+                const characterFiles = world.characters.map(character => {
+                    const stem = safeArchiveName(character.name, 'character');
+                    let filename = `${stem}.json`;
+                    let suffix = 2;
+                    while (usedCharacterNames.has(filename.toLowerCase())) filename = `${stem}-${suffix++}.json`;
+                    usedCharacterNames.add(filename.toLowerCase());
+                    return { character, filename };
+                });
+                await zipWriter.add('characters/index.json', new zip.TextReader(JSON.stringify(
+                    characterFiles.map(({ character, filename }) => ({
+                        id: character.id,
+                        name: character.name,
+                        file: `characters/${filename}`
+                    })), null, 2
+                )));
+                for (const { character, filename } of characterFiles) {
+                    await zipWriter.add(`characters/${filename}`, new zip.TextReader(JSON.stringify(character, null, 2)));
+                }
+                for (const image of images) {
+                    const blob = await readWorldImage(world, image.filename);
+                    if (!blob) throw new Error(`Missing image data: ${image.filename}`);
+                    await zipWriter.add(`images/${image.filename}`, new zip.BlobReader(blob), { level: 0 });
+                }
+                await downloadZipWriter(zipWriter, archiveName);
+                showToast('Downloaded the offline wiki and all world files.');
+            } catch (error) {
+                if (zipWriter) await zipWriter.close().catch(closeError => console.error('Could not close the offline wiki archive:', closeError));
+                console.error('Offline wiki export failed:', error);
+                showToast(`Could not export this offline wiki: ${error.message}`);
+            }
         }
 
         async function createZipWriter(filename, totalBytes) {
@@ -2733,6 +3674,8 @@
                     character.article = rewriteImportedSelfMentions(character.article, originalName, name);
                     character.bio = rewriteImportedSelfMentions(character.bio, originalName, name);
                 }
+                character.article = remapImportedCharacterLinks(character.article, source.id, character.id, world);
+                character.bio = remapImportedCharacterLinks(character.bio, source.id, character.id, world);
 
                 const archiveImages = new Map();
                 for (const entry of entries) {
@@ -2926,6 +3869,10 @@
 
         async function importWorldZip(file) {
             if (!file) return;
+            if (/\.html?$/i.test(file.name)) {
+                await importWorldHtml(file);
+                return;
+            }
             if (!window.zip) {
                 showToast('The ZIP tool did not load.');
                 return;
@@ -2936,12 +3883,25 @@
                 const entries = await reader.getEntries();
                 const jsonEntry = entries.find(entry => entry.filename.toLowerCase() === 'world.json')
                     || entries.find(entry => entry.filename.toLowerCase().endsWith('.json'));
-                if (!jsonEntry) throw new Error('No world JSON was found in the archive.');
+                if (!jsonEntry) {
+                    const hasWordDocument = entries.some(entry =>
+                        !entry.directory && /\.(?:docx?)$/i.test(entry.filename)
+                    );
+                    if (hasWordDocument) {
+                        await reader.close();
+                        reader = null;
+                        document.getElementById('world-zip-input').value = '';
+                        await convertGoogleDoc(file);
+                        return;
+                    }
+                    throw new Error('No world JSON was found in the archive.');
+                }
                 const data = JSON.parse(await jsonEntry.getData(new zip.TextWriter()));
                 const world = data.world || data;
                 if (!world || typeof world.name !== 'string' || !world.name.trim() || !Array.isArray(world.characters)) {
                     throw new Error('The JSON does not contain a valid world.');
                 }
+                const characterIdMap = new Map();
                 world.id = `${characterSlug(world.name)}-${Date.now()}`;
                 world.geography = Array.isArray(world.geography) ? world.geography : [];
                 world.genealogy = Array.isArray(world.genealogy) ? world.genealogy.map(tree => ({
@@ -2957,13 +3917,23 @@
                 world.article = typeof world.article === 'string' ? world.article : '';
                 world.characters.forEach((character, index) => {
                     if (!character || typeof character !== 'object') throw new Error(`Character ${index + 1} is malformed.`);
+                    const originalId = character.id;
                     character.id = `imported-${Date.now()}-${index}`;
+                    if (originalId) characterIdMap.set(String(originalId), character.id);
                     character.name = typeof character.name === 'string' && character.name.trim()
                         ? character.name
                         : `Unnamed Character ${index + 1}`;
                     character.properties = character.properties && typeof character.properties === 'object' && !Array.isArray(character.properties)
                         ? character.properties
                         : {};
+                });
+                world.article = rewriteWikiCharacterLinks(world.article, characterIdMap);
+                world.lore = rewriteWikiCharacterLinks(world.lore, characterIdMap);
+                world.pages = Object.fromEntries(Object.entries(world.pages || {})
+                    .map(([key, text]) => [key, rewriteWikiCharacterLinks(text, characterIdMap)]));
+                world.characters.forEach(character => {
+                    character.article = rewriteWikiCharacterLinks(character.article, characterIdMap);
+                    character.bio = rewriteWikiCharacterLinks(character.bio, characterIdMap);
                 });
                 world.images = [];
                 for (const entry of entries) {
@@ -3003,6 +3973,8 @@
                 currentWorldId = world.id;
                 currentWikiTab = 'world';
                 articleEditing = false;
+                inlineParagraphEdit = null;
+                inlineRelationEditIndex = null;
                 await saveWorld(world);
                 populateWorldSelectors();
                 document.getElementById('wiki-world-switcher').value = world.id;
@@ -3013,6 +3985,71 @@
                 if (reader) await reader.close().catch(closeError => console.error('Could not close archive:', closeError));
                 console.error('World import failed:', error);
                 showToast(`* Import failed: ${error.message}`);
+            }
+        }
+
+        async function importWorldHtml(file) {
+            try {
+                const parsed = new DOMParser().parseFromString(await file.text(), 'text/html');
+                const payload = parsed.getElementById('clacter-world-data');
+                if (!payload) throw new Error('This HTML does not contain a CLACTER world. Choose an offline wiki ZIP instead.');
+                const data = JSON.parse(payload.textContent);
+                const world = data?.world;
+                if (data?.format !== 'clacter-world' || data?.version !== 1
+                    || !world || typeof world.name !== 'string' || !Array.isArray(world.characters)) {
+                    throw new Error('The HTML does not contain a valid CLACTER world.');
+                }
+                const imageReferences = getArticleImageReferences(
+                    world.article, world.lore, ...Object.values(world.pages || {}),
+                    ...world.characters.flatMap(character => [character.article, character.bio])
+                );
+                if (imageReferences.length) {
+                    throw new Error('This wiki uses pictures. Import the full offline wiki ZIP to include them.');
+                }
+                const characterIdMap = new Map();
+                world.id = `${characterSlug(world.name)}-${Date.now()}`;
+                world.characters.forEach((character, index) => {
+                    if (!character || typeof character !== 'object') throw new Error(`Character ${index + 1} is malformed.`);
+                    const originalId = character.id;
+                    character.id = `imported-${Date.now()}-${index}`;
+                    if (originalId) characterIdMap.set(String(originalId), character.id);
+                    character.properties = character.properties && typeof character.properties === 'object' && !Array.isArray(character.properties)
+                        ? character.properties
+                        : {};
+                });
+                world.article = rewriteWikiCharacterLinks(world.article, characterIdMap);
+                world.lore = rewriteWikiCharacterLinks(world.lore, characterIdMap);
+                world.pages = Object.fromEntries(Object.entries(world.pages || {})
+                    .map(([key, text]) => [key, rewriteWikiCharacterLinks(text, characterIdMap)]));
+                world.characters.forEach(character => {
+                    character.article = rewriteWikiCharacterLinks(character.article, characterIdMap);
+                    character.bio = rewriteWikiCharacterLinks(character.bio, characterIdMap);
+                });
+                world.images = [];
+                world.geography = Array.isArray(world.geography) ? world.geography : [];
+                world.relations = Array.isArray(world.relations) ? world.relations : [];
+                world.genealogy = Array.isArray(world.genealogy) ? world.genealogy : [];
+                worldsData.push(world);
+                try {
+                    await saveWorld(world);
+                } catch (error) {
+                    worldsData = worldsData.filter(item => item.id !== world.id);
+                    throw error;
+                }
+                currentWorldId = world.id;
+                currentWikiTab = 'world';
+                currentArticleKey = 'world';
+                inlineParagraphEdit = null;
+                inlineRelationEditIndex = null;
+                populateWorldSelectors();
+                document.getElementById('wiki-world-switcher').value = world.id;
+                renderWiki();
+                document.getElementById('world-zip-input').value = '';
+                showToast('Imported the offline wiki HTML.');
+            } catch (error) {
+                console.error('HTML world import failed:', error);
+                document.getElementById('world-zip-input').value = '';
+                showToast(`Could not import this HTML: ${error.message}`);
             }
         }
 
