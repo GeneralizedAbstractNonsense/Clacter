@@ -1,4 +1,4 @@
-const CACHE_NAME = 'clacter-shell-v1';
+const CACHE_NAME = 'clacter-shell-v2';
 const APP_FILES = ['./clacter.html', './manifest.webmanifest', './clacter-icon.svg'];
 
 self.addEventListener('install', event => {

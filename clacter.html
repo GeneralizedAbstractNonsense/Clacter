@@ -102,6 +102,66 @@
 
         .article-editor { user-select: text; }
         .article-content { user-select: text; overflow-wrap: anywhere; }
+        .article-format-toolbar {
+            position: fixed;
+            z-index: 60;
+            display: flex;
+            gap: .25rem;
+            padding: .35rem;
+            border: 1px solid #55556c;
+            border-radius: .65rem;
+            background: #20202b;
+            box-shadow: 0 8px 24px rgb(0 0 0 / .55);
+        }
+        #article-format-toolbar.hidden { display: none; }
+        .article-format-toolbar button {
+            min-width: 2.5rem;
+            min-height: 2.5rem;
+            border-radius: .4rem;
+            color: #f3f4f6;
+        }
+        .article-format-toolbar button:hover,
+        .article-format-toolbar button:focus-visible { background: #373747; color: #fcd34d; }
+        .visual-article-editor { transition: border-color .15s, box-shadow .15s; }
+        .visual-article-editor:hover,
+        .visual-article-editor:focus-within {
+            border-color: #8b6b2b;
+            box-shadow: 0 0 0 1px rgb(245 158 11 / .16);
+        }
+        .character-infobox {
+            overflow: hidden;
+            border-color: #6b5b32;
+            background: linear-gradient(160deg, #24232b, #17171f);
+            box-shadow: 0 12px 30px rgb(0 0 0 / .22);
+        }
+        .character-infobox-title {
+            margin: -1rem -1rem 1rem;
+            padding: .8rem 1rem;
+            border-bottom: 1px solid #6b5b32;
+            background: linear-gradient(90deg, #40351e, #25232a);
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        .character-infobox dl > div {
+            padding: .45rem .55rem;
+            border-bottom: 1px solid #32323e;
+        }
+        .character-infobox dl > div:nth-child(even) { background: rgb(255 255 255 / .025); }
+        .character-article-layout { align-items: start; }
+        .character-article-body {
+            min-width: 0;
+            padding: clamp(1rem, 3vw, 2rem);
+            border: 1px solid #343443;
+            border-radius: .5rem;
+            background: linear-gradient(180deg, #1c1c25, #17171f);
+            box-shadow: 0 12px 32px rgb(0 0 0 / .18);
+        }
+        .character-article-body > .article-toc {
+            float: left;
+            width: min(16rem, 48%);
+            margin: .25rem 1.5rem 1rem 0;
+        }
+        .character-article-body::after { display: block; clear: both; content: ""; }
         .article-content h1, .article-content h2, .article-content h3 {
             font-family: 'Cinzel', serif;
             color: #fbbf24;
@@ -112,6 +172,12 @@
         .article-content h1 { font-size: 2rem; }
         .article-content h2 { font-size: 1.5rem; }
         .article-content h3 { font-size: 1.25rem; }
+        .character-article-body .article-content h2 {
+            padding: .3rem .6rem;
+            border-left: 3px solid #b88932;
+            border-bottom: 1px solid #45404a;
+            background: linear-gradient(90deg, rgb(184 137 50 / .12), transparent);
+        }
         .article-content h1[id], .article-content h2[id], .article-content h3[id] { scroll-margin-top: 5.5rem; }
         .article-content p { margin: .75rem 0; }
         .article-content img { max-width: 100%; }
@@ -175,6 +241,7 @@
             .wiki-layout-content { padding: 1rem; }
             .image-insert-dialog, #article-link-dialog { max-height: calc(100dvh - 2rem); }
             #toast-box { right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); }
+            .character-article-body > .article-toc { float: none; width: 100%; margin: 0 0 1.25rem; }
         }
 
         /* Floating & Glowing Animations for Lanterns and Pumpkins */
@@ -545,6 +612,14 @@
                     </select>
                 </div>
                 <div>
+                    <label for="char-template" class="block text-sm font-wiki-title text-amber-300">Character template</label>
+                    <select id="char-template" onchange="setCharacterTemplate(this.value)" class="w-full bg-[#111118] border border-[#3a3a4d] rounded px-3 py-2 text-white">
+                        <option value="">No template</option>
+                        <option value="stampini">STAMPINI — character profile</option>
+                    </select>
+                    <p class="mt-1 text-xs text-gray-400">Adds the sheet's details and article sections; you can edit them later.</p>
+                </div>
+                <div>
                     <label class="block text-sm font-wiki-title text-amber-300">Story (optional)</label>
                     <textarea id="char-bio" rows="3" placeholder="What is this person like?" class="w-full bg-[#111118] border border-[#3a3a4d] rounded px-3 py-1.5 text-white focus:border-amber-400 focus:outline-none"></textarea>
                 </div>
@@ -593,6 +668,15 @@
             </div>
         </form>
     </dialog>
+
+    <div id="article-format-toolbar" class="article-format-toolbar hidden" role="toolbar" aria-label="Format article text">
+        <button type="button" onpointerdown="event.preventDefault()" onclick="applyArticleFormat('bold')" aria-label="Bold" title="Bold"><strong>B</strong></button>
+        <button type="button" onpointerdown="event.preventDefault()" onclick="applyArticleFormat('italic')" aria-label="Italic" title="Italic"><em>I</em></button>
+        <button type="button" onpointerdown="event.preventDefault()" onclick="applyArticleFormat('underline')" aria-label="Underline" title="Underline"><u>U</u></button>
+        <button type="button" onpointerdown="event.preventDefault()" onclick="applyArticleFormat('insertUnorderedList')" aria-label="Bulleted list" title="Bulleted list">•≡</button>
+        <button type="button" onpointerdown="event.preventDefault()" onclick="applyArticleFormat('insertOrderedList')" aria-label="Numbered list" title="Numbered list">1≡</button>
+        <button type="button" onpointerdown="event.preventDefault()" onclick="openArticleLinkDialog(document.getElementById('article-format-toolbar').dataset.editorId)" aria-label="Insert link" title="Insert link">↗</button>
+    </div>
 
     <dialog id="image-insert-dialog" class="image-insert-dialog m-auto w-[min(94vw,38rem)] max-h-[90vh] overflow-y-auto rounded-lg border border-[#45455b] bg-[#181822] p-0 text-gray-100 shadow-2xl" aria-labelledby="image-insert-title" onclose="discardPendingArticleImage()">
         <div class="p-5 sm:p-6">
@@ -1057,6 +1141,9 @@
         let pageEditingKey = null;
         let relationsEditing = false;
         let pendingArticleLink = null;
+        let activeArticleFormatRange = null;
+        let hoveredArticleEditor = null;
+        let hoveredArticleRange = null;
         let inlineParagraphEdit = null;
         let inlineRelationEditIndex = null;
         let installPrompt = null;
@@ -1379,11 +1466,14 @@
                 return;
             }
             const selection = window.getSelection();
-            const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+            const selectionRange = selection?.rangeCount ? selection.getRangeAt(0) : null;
+            const range = activeArticleFormatRange && editor.contains(activeArticleFormatRange.startContainer)
+                ? activeArticleFormatRange
+                : selectionRange && editor.contains(selectionRange.startContainer) ? selectionRange : null;
             pendingArticleLink = {
                 editorId,
-                range: range && editor.contains(range.startContainer) ? range.cloneRange() : null,
-                selectedText: selection?.toString().trim() || ''
+                range: range?.cloneRange() || null,
+                selectedText: range?.toString().trim() || ''
             };
             const world = worldsData.find(item => item.id === currentWorldId);
             document.getElementById('article-link-target').innerHTML = getWikiLinkTargets(world)
@@ -1736,6 +1826,84 @@
                 <div id="${editorId}" class="article-content visual-article-editor min-h-64 border border-[#3a3a4d] rounded p-4 text-lg focus:outline-none focus:ring-2 focus:ring-amber-400" contenteditable="true" role="textbox" aria-label="Page text. Click to write." aria-multiline="true" spellcheck="true">${markdown ? renderArticleMarkdown(markdown, world, false) : '<p><br></p>'}</div>
             </div>`;
         }
+
+        function updateArticleFormatToolbar() {
+            const toolbar = document.getElementById('article-format-toolbar');
+            const selection = window.getSelection();
+            const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+            const anchor = selection?.anchorNode;
+            const selectionEditor = anchor instanceof Element
+                ? anchor.closest('.visual-article-editor')
+                : anchor?.parentElement?.closest('.visual-article-editor');
+            const hasSelection = selectionEditor && range && selectionEditor.contains(range.endContainer)
+                && !range.collapsed && Boolean(selection.toString().trim());
+            const editor = hasSelection ? selectionEditor : hoveredArticleEditor;
+            const activeRange = hasSelection ? range : hoveredArticleRange;
+            if (!toolbar || !editor || !activeRange || !editor.contains(activeRange.startContainer)
+                || !editor.contains(activeRange.endContainer)) {
+                toolbar?.classList.add('hidden');
+                activeArticleFormatRange = null;
+                return;
+            }
+            activeArticleFormatRange = activeRange.cloneRange();
+            toolbar.dataset.editorId = editor.id;
+            toolbar.classList.remove('hidden');
+            const rect = activeRange.getBoundingClientRect();
+            const left = Math.max(8, Math.min(
+                (rect.width ? rect.left + rect.width / 2 : rect.left) - toolbar.offsetWidth / 2,
+                window.innerWidth - toolbar.offsetWidth - 8
+            ));
+            toolbar.style.left = `${left}px`;
+            toolbar.style.top = `${Math.max(8, rect.top - toolbar.offsetHeight - 8)}px`;
+        }
+
+        function getArticleRangeAtPoint(x, y) {
+            if (document.caretRangeFromPoint) return document.caretRangeFromPoint(x, y);
+            const position = document.caretPositionFromPoint?.(x, y);
+            if (!position) return null;
+            const range = document.createRange();
+            range.setStart(position.offsetNode, position.offset);
+            range.collapse(true);
+            return range;
+        }
+
+        document.addEventListener('pointermove', event => {
+            const target = event.target;
+            const toolbar = document.getElementById('article-format-toolbar');
+            if (target instanceof Element && toolbar?.contains(target)) return;
+            const editor = target instanceof Element ? target.closest('.visual-article-editor') : null;
+            if (!editor) {
+                hoveredArticleEditor = null;
+                hoveredArticleRange = null;
+                updateArticleFormatToolbar();
+                return;
+            }
+            const range = getArticleRangeAtPoint(event.clientX, event.clientY);
+            if (range && editor.contains(range.startContainer)) {
+                hoveredArticleEditor = editor;
+                hoveredArticleRange = range.cloneRange();
+                updateArticleFormatToolbar();
+            }
+        });
+
+        function applyArticleFormat(command) {
+            const toolbar = document.getElementById('article-format-toolbar');
+            const editor = document.getElementById(toolbar?.dataset.editorId || '');
+            const selection = window.getSelection();
+            if (!editor || !activeArticleFormatRange || !editor.contains(activeArticleFormatRange.startContainer)) {
+                showToast('Select some text in the article first.');
+                return;
+            }
+            editor.focus();
+            selection?.removeAllRanges();
+            selection?.addRange(activeArticleFormatRange);
+            document.execCommand(command, false);
+            activeArticleFormatRange = selection?.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
+        }
+
+        document.addEventListener('selectionchange', updateArticleFormatToolbar);
+        window.addEventListener('scroll', updateArticleFormatToolbar, true);
+        window.addEventListener('resize', updateArticleFormatToolbar);
 
         function insertEditorTable(editorId) {
             const editor = document.getElementById(editorId);
@@ -2774,9 +2942,9 @@
                            <button onclick="deleteCharacter('${escapeHtml(character.id)}')" class="min-h-11 px-4 py-2 border border-red-500/50 text-red-300 rounded font-wiki-title text-sm">Delete</button>
                        </div>
                    </div>
-                   <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
-                       <article class="article-content leading-relaxed text-lg">${renderArticleContents(article)}${renderArticleMarkdown(article, world, true, `character:${character.id}`)}</article>
-                       <aside class="border border-[#3a3a4d] p-4 h-fit"><h2 class="font-wiki-title text-center text-amber-300 mb-3">${escapeHtml(character.name)}</h2><dl class="space-y-2 text-sm"><div><dt class="text-gray-400">Family</dt><dd>${escapeHtml(character.house || '')}</dd></div><div><dt class="text-gray-400">Role</dt><dd>${escapeHtml(character.role || '')}</dd></div><div><dt class="text-gray-400">Status</dt><dd>${escapeHtml(character.status || '')}</dd></div>${Object.entries(character.properties || {}).map(([key, value]) => `<div><dt class="text-gray-400">${escapeHtml(key)}</dt><dd>${renderPropertyValue(world, value)}</dd></div>`).join('')}</dl></aside>
+                   <div class="character-article-layout grid gap-6 lg:grid-cols-[minmax(0,1fr)_17rem]">
+                       <article class="character-article-body article-content leading-relaxed text-lg">${renderArticleContents(article)}${renderArticleMarkdown(article, world, true, `character:${character.id}`)}</article>
+                       <aside class="character-infobox border rounded-lg p-4 h-fit"><h2 class="character-infobox-title font-wiki-title text-center text-amber-300">${escapeHtml(character.name)}</h2><dl class="space-y-1 text-sm"><div><dt class="text-gray-400">Family</dt><dd>${escapeHtml(character.house || '')}</dd></div><div><dt class="text-gray-400">Role</dt><dd>${escapeHtml(character.role || '')}</dd></div><div><dt class="text-gray-400">Status</dt><dd>${escapeHtml(character.status || '')}</dd></div>${Object.entries(character.properties || {}).map(([key, value]) => `<div><dt class="text-gray-400">${escapeHtml(key)}</dt><dd>${renderPropertyValue(world, value)}</dd></div>`).join('')}</dl></aside>
                    </div>`;
             return `<div>${page}</div>`;
         }
@@ -3138,6 +3306,7 @@
             document.getElementById('char-save-button').textContent = 'Add character';
             ['char-name', 'char-house', 'char-role', 'char-bio'].forEach(id => { document.getElementById(id).value = ''; });
             document.getElementById('char-status').value = 'Living';
+            document.getElementById('char-template').value = '';
             const world = worldsData.find(item => item.id === currentWorldId);
             document.getElementById('new-char-reference-options').innerHTML = world.characters.map(character =>
                 `<option value="@${characterSlug(character.name)}" label="${escapeHtml(character.name)}"></option>`
@@ -3146,6 +3315,39 @@
             addCharacterProperty('mother');
             addCharacterProperty('father');
             document.getElementById('new-char-modal').classList.remove('hidden');
+        }
+
+        function setCharacterTemplate(template) {
+            if (template !== 'stampini') return;
+            const existing = new Set([...document.querySelectorAll('#char-properties .property-name')]
+                .map(input => input.value.trim().toLocaleLowerCase()));
+            [
+                'Cognome',
+                'Soprannome',
+                'Invenzione',
+                'Anno e data di nascita',
+                'Altezza',
+                'Sesso',
+                'Provenienza'
+            ].forEach(name => {
+                if (!existing.has(name.toLocaleLowerCase())) addCharacterProperty(name);
+            });
+        }
+
+        function getCharacterTemplateArticle(template) {
+            if (template !== 'stampini') return '';
+            return [
+                '## Aspetto',
+                '## Vita (Studio)',
+                '## Vita (Magical Analysis)',
+                '## Ruolo (Analysis)',
+                '## Personalità',
+                '## Abilità speciali',
+                '## Legami',
+                '## Analogie tra i mondi',
+                '## Ispirazione',
+                '## Trivia'
+            ].join('\n\n');
         }
 
         function closeNewCharModal() {
@@ -3157,8 +3359,11 @@
             const name = document.getElementById('char-name').value.trim();
             const house = document.getElementById('char-house').value.trim() || 'Unaligned';
             const role = document.getElementById('char-role').value.trim() || 'Wanderer';
-            const bio = document.getElementById('char-bio').value.trim() || 'A mysterious soul whose deeds are yet to be sung.';
+            const opening = document.getElementById('char-bio').value.trim();
+            const bio = opening || 'A mysterious soul whose deeds are yet to be sung.';
             const status = document.getElementById('char-status').value;
+            const template = document.getElementById('char-template').value;
+            const articleTemplate = getCharacterTemplateArticle(template);
             const properties = {};
             document.querySelectorAll('#char-properties .grid').forEach(row => {
                 const key = row.querySelector('.property-name').value.trim();
@@ -3180,7 +3385,7 @@
                 status,
                 bio,
                 properties,
-                article: ''
+                article: articleTemplate ? [opening, articleTemplate].filter(Boolean).join('\n\n') : ''
             };
             world.characters.push(character);
             try {
